@@ -1,0 +1,92 @@
+import axios, { AxiosError, AxiosRequestConfig } from 'axios';
+import { ApiErrorResponse } from '@/types';
+
+const RAW_API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
+// Normalize API URL to ensure consistency
+const BASE_URL = RAW_API_URL.replace(/\/+$/, '');
+
+export class ApiError extends Error {
+  public statusCode: number;
+  public details?: string | string[];
+
+  constructor(message: string, statusCode: number, details?: string | string[]) {
+    super(message);
+    this.name = 'ApiError';
+    this.statusCode = statusCode;
+    this.details = details;
+  }
+}
+
+// Centralized Axios client instance configured with HttpOnly cookie support
+export const axiosInstance = axios.create({
+  baseURL: BASE_URL,
+  withCredentials: true,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// Auto-delete Content-Type for FormData so Axios sets multipart/form-data with proper boundary
+axiosInstance.interceptors.request.use((config) => {
+  if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+    if (config.headers) {
+      delete config.headers['Content-Type'];
+    }
+  }
+  return config;
+});
+
+// Map Axios error responses to consistent ApiError
+axiosInstance.interceptors.response.use(
+  (response) => response,
+  (error: AxiosError<ApiErrorResponse>) => {
+    if (error.response) {
+      const data = error.response.data;
+      let message = 'An unexpected error occurred';
+      if (data?.message) {
+        message = Array.isArray(data.message) ? data.message.join(', ') : data.message;
+      } else if (error.response.statusText) {
+        message = error.response.statusText;
+      }
+      return Promise.reject(new ApiError(message, error.response.status, data?.message));
+    }
+
+    if (error.request) {
+      return Promise.reject(
+        new ApiError(
+          `Cannot connect to backend server. Make sure it is running. (${error.message})`,
+          0,
+        ),
+      );
+    }
+
+    return Promise.reject(new ApiError(error.message || 'Network request failed', 0));
+  },
+);
+
+export const api = {
+  get: async <T>(endpoint: string, config?: AxiosRequestConfig): Promise<T> => {
+    const response = await axiosInstance.get<T>(endpoint, config);
+    return response.data;
+  },
+
+  post: async <T>(endpoint: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> => {
+    const response = await axiosInstance.post<T>(endpoint, data, config);
+    return response.data;
+  },
+
+  put: async <T>(endpoint: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> => {
+    const response = await axiosInstance.put<T>(endpoint, data, config);
+    return response.data;
+  },
+
+  patch: async <T>(endpoint: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> => {
+    const response = await axiosInstance.patch<T>(endpoint, data, config);
+    return response.data;
+  },
+
+  delete: async <T>(endpoint: string, config?: AxiosRequestConfig): Promise<T> => {
+    const response = await axiosInstance.delete<T>(endpoint, config);
+    return response.data;
+  },
+};

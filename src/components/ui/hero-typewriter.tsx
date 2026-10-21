@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 const PHRASES = [
   'Abu Dhabi & UAE',
   'Dubai Free Zones',
-  '100% Foreign Ownership',
   'Mainland & Offshore',
 ];
 

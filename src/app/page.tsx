@@ -122,39 +122,45 @@ export default function LandingPage() {
       {/* ── RESPONSIVE PUBLIC HEADER (Includes announcement bar + mobile menu) ── */}
       <PublicHeader activeRoute="home" />
 
-      {/* ── HERO (Responsive mobile layout & balanced whitespace) ── */}
-      <section className="relative w-full bg-white overflow-hidden pt-5 sm:pt-4 lg:pt-5 pb-0">
+      {/* ── HERO (Responsive mobile layout & balanced laptop typography) ── */}
+      <section className="relative w-full bg-white overflow-hidden pt-5 sm:pt-6 lg:pt-9 xl:pt-11 pb-0">
         <div className="absolute top-0 right-0 w-2/3 h-full bg-gradient-to-l from-emerald-50/20 via-blue-50/30 to-transparent pointer-events-none -z-0" />
 
         <div className="w-full px-5 sm:px-6 lg:px-12 xl:px-16 max-w-[1600px] mx-auto relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 xl:gap-12 items-center">
             {/* Left Content Column */}
-            <div className="lg:col-span-7 xl:col-span-7 py-3 lg:py-2">
-              <h1 className="text-[2rem] sm:text-4xl md:text-5xl lg:text-[3.5rem] font-extrabold text-slate-900 tracking-tight leading-[1.15] sm:leading-[1.1]">
-                Business Setup Across the UAE
+            <div className="lg:col-span-7 xl:col-span-7 py-2 lg:py-4">
+              {/* Trust Badge Indicator */}
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100/90 border border-slate-200/80 text-[#001254] text-xs font-semibold mb-3 lg:mb-4">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span>Trusted UAE Business Advisory</span>
+              </div>
+
+              <h1 className="text-[2rem] sm:text-4xl md:text-5xl lg:text-[3.25rem] xl:text-[3.75rem] font-extrabold text-slate-900 tracking-tight leading-[1.15] sm:leading-[1.12] lg:leading-[1.08]">
+                Business Setup Across the <span className="text-[#001254]">UAE</span>
               </h1>
 
-              <h2 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-slate-700 tracking-tight mt-3 sm:mt-2.5">
+              <h2 className="text-base sm:text-lg md:text-xl lg:text-2xl xl:text-[1.65rem] font-bold text-slate-700 lg:text-slate-800 tracking-tight mt-3 sm:mt-3 lg:mt-4 leading-snug">
                 Start Your UAE Company with Expert Guidance
               </h2>
 
-              <p className="text-sm sm:text-sm md:text-base text-slate-500 leading-relaxed font-normal max-w-xl mt-3 sm:mt-2.5">
-                Mainland, Free Zone, foreign branch, visas, PRO services,
-                tax and compliance — managed through one digital platform.
+              <p className="text-sm sm:text-sm md:text-base lg:text-[1.05rem] text-slate-600 leading-relaxed font-normal max-w-xl lg:max-w-2xl mt-3 sm:mt-3.5 lg:mt-4">
+                Mainland, Free Zone, foreign branch, visas, PRO services, tax and
+                compliance — managed through one digital platform.
               </p>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-3.5 pt-5 sm:pt-4.5">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-3.5 lg:gap-4 pt-5 sm:pt-5 lg:pt-6">
                 <Link
                   href="/contact"
                   suppressHydrationWarning
-                  className="group inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 sm:py-3.5 rounded-full bg-[#001254] hover:bg-[#001c7d] text-white text-sm sm:text-sm md:text-base font-bold shadow-md shadow-[#001254]/20 hover:shadow-lg transition-all text-center cursor-pointer"
+                  className="group inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 sm:py-3.5 lg:py-4 rounded-full bg-[#001254] hover:bg-[#001c7d] text-white text-sm sm:text-sm md:text-base font-bold shadow-md shadow-[#001254]/20 hover:shadow-lg hover:-translate-y-0.5 transition-all text-center cursor-pointer"
                 >
                   <span>Get Free Business Consultation</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
                 <Link
                   href="/services"
-                  className="inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-3.5 sm:py-3.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 hover:text-[#001254] text-sm sm:text-sm md:text-base font-semibold border border-slate-200 hover:border-slate-300 shadow-2xs transition-all text-center cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-3.5 sm:py-3.5 lg:py-4 rounded-full bg-white hover:bg-slate-50 text-slate-700 hover:text-[#001254] text-sm sm:text-sm md:text-base font-semibold border border-slate-200 hover:border-slate-300 shadow-2xs hover:shadow-xs transition-all text-center cursor-pointer"
                 >
                   <Building2 className="w-4 h-4 text-[#001254]" />
                   <span>Explore All Services</span>
@@ -162,13 +168,14 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Right Skyline Image - Grounded neatly at bottom with reduced excess height */}
-            <div className="hidden lg:flex lg:col-span-5 xl:col-span-5 relative w-full items-center justify-end self-end">
-              <div className="relative w-full h-[240px] lg:h-[300px] xl:h-[330px]">
+            {/* Right Skyline Image - Sized appropriately for laptop with sizes attribute */}
+            <div className="hidden lg:flex lg:col-span-5 xl:col-span-5 relative w-full items-end justify-end self-end">
+              <div className="relative w-full h-[260px] lg:h-[320px] xl:h-[360px]">
                 <Image
                   src="/bg.png"
                   alt="UAE Business Hub Skyline"
                   fill
+                  sizes="(max-width: 1024px) 100vw, 42vw"
                   priority
                   className="object-contain object-bottom lg:object-right-bottom select-none"
                 />
@@ -177,14 +184,14 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* 4-Item Value / Trust Bar (Fully responsive on small phones) */}
-        <div className="w-full bg-white border-t border-slate-100 relative z-20 mt-5 sm:mt-4">
-          <div className="w-full px-5 sm:px-6 lg:px-12 xl:px-16 max-w-[1700px] mx-auto py-4 sm:py-3.5">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-              <div className="flex items-start gap-3 sm:gap-3">
+        {/* 4-Item Value / Trust Bar (Fully responsive on small phones & balanced on laptops) */}
+        <div className="w-full bg-white border-t border-slate-100 relative z-20 mt-5 sm:mt-5 lg:mt-7">
+          <div className="w-full px-5 sm:px-6 lg:px-12 xl:px-16 max-w-[1700px] mx-auto py-4 sm:py-4 lg:py-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
+              <div className="flex items-start gap-3 sm:gap-3.5">
                 <LayoutGrid className="w-5 h-5 sm:w-5 sm:h-5 text-[#001254] shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="text-sm sm:text-sm font-semibold text-slate-800 leading-tight">
+                  <h3 className="text-sm sm:text-sm lg:text-base font-semibold text-slate-900 leading-tight">
                     All-in-one platform
                   </h3>
                   <p className="text-xs sm:text-xs text-slate-500 mt-0.5">
@@ -193,10 +200,10 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 sm:gap-3">
+              <div className="flex items-start gap-3 sm:gap-3.5">
                 <UserCircle2 className="w-5 h-5 sm:w-5 sm:h-5 text-[#001254] shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="text-sm sm:text-sm font-semibold text-slate-800 leading-tight">
+                  <h3 className="text-sm sm:text-sm lg:text-base font-semibold text-slate-900 leading-tight">
                     Expert local support
                   </h3>
                   <p className="text-xs sm:text-xs text-slate-500 mt-0.5">
@@ -205,10 +212,10 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 sm:gap-3">
+              <div className="flex items-start gap-3 sm:gap-3.5">
                 <BarChart3 className="w-5 h-5 sm:w-5 sm:h-5 text-[#001254] shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="text-sm sm:text-sm font-semibold text-slate-800 leading-tight">
+                  <h3 className="text-sm sm:text-sm lg:text-base font-semibold text-slate-900 leading-tight">
                     Transparent pricing
                   </h3>
                   <p className="text-xs sm:text-xs text-slate-500 mt-0.5">
@@ -217,10 +224,10 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 sm:gap-3">
+              <div className="flex items-start gap-3 sm:gap-3.5">
                 <CheckCircle2 className="w-5 h-5 sm:w-5 sm:h-5 text-[#001254] shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="text-sm sm:text-sm font-semibold text-slate-800 leading-tight">
+                  <h3 className="text-sm sm:text-sm lg:text-base font-semibold text-slate-900 leading-tight">
                     Secure &amp; compliant
                   </h3>
                   <p className="text-xs sm:text-xs text-slate-500 mt-0.5">

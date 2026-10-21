@@ -7,12 +7,12 @@ export default function EmployeeDocumentsRedirectPage() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/company/Employee');
+    router.replace('/company/documents');
   }, [router]);
 
   return (
     <div className="p-10 text-center text-xs text-slate-400">
-      Redirecting to EmployeeManagement under Employee...
+      Redirecting to Company Documents...
     </div>
   );
 }

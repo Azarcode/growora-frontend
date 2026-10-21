@@ -56,19 +56,12 @@ function CompanyDashboardWrapper({ children }: { children: React.ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
-  // Exact 5 sidebar navigation items required + Logout
   const navItems = [
     {
       label: 'Dashboard',
       href: '/company/dashboard',
       icon: LayoutDashboard,
       active: pathname === '/company/dashboard',
-    },
-    {
-      label: 'Employee',
-      href: '/company/Employee',
-      icon: Building2,
-      active: pathname === '/company/Employee',
     },
     {
       label: 'Documents',

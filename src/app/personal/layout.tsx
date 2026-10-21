@@ -19,7 +19,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 
-export default function IndividualLayout({
+export default function PersonalLayout({
   children,
 }: {
   children: React.ReactNode;
@@ -35,31 +35,24 @@ export default function IndividualLayout({
     setMounted(true);
   }, []);
 
-  // Exact 4 sidebar navigation items required
   const navItems = [
     {
       label: 'Dashboard',
-      href: '/individual/dashboard',
+      href: '/personal/dashboard',
       icon: LayoutDashboard,
-      active: pathname === '/individual/dashboard',
-    },
-    {
-      label: 'Employee',
-      href: '/individual/Employee',
-      icon: User,
-      active: pathname === '/individual/Employee',
+      active: pathname === '/personal/dashboard',
     },
     {
       label: 'Documents',
-      href: '/individual/documents',
+      href: '/personal/documents',
       icon: FileText,
-      active: pathname === '/individual/documents',
+      active: pathname === '/personal/documents',
     },
     {
       label: 'Services',
-      href: '/individual/services',
+      href: '/personal/services',
       icon: Briefcase,
-      active: pathname === '/individual/services',
+      active: pathname === '/personal/services',
     },
   ];
 

@@ -23,6 +23,7 @@ import {
   getAdminCompanyDocuments,
   adminUpdateDocumentMetadata,
   adminTriggerExpiryCheck,
+  adminSendDocumentReminder,
   UpdateDocumentMetadataPayload,
 } from './api';
 import { EmployeeInput } from './schemas';
@@ -285,4 +286,22 @@ export function useAdminTriggerExpiryCheck() {
     },
   });
 }
+
+export function useAdminSendDocumentReminder() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      type = 'INDIVIDUAL',
+    }: {
+      id: string;
+      type?: 'INDIVIDUAL' | 'COMPANY' | 'EMPLOYEE';
+    }) => adminSendDocumentReminder(id, type),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['documents', 'admin'] });
+    },
+  });
+}
+
 

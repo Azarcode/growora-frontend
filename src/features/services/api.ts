@@ -26,3 +26,11 @@ export async function updateService(
 export async function deleteService(id: string): Promise<{ message: string }> {
   return api.delete<{ message: string }>(`/services/${id}`);
 }
+
+export async function reorderServices(
+  orderedIds: string[],
+): Promise<{ success: boolean; message: string }> {
+  return api.patch<{ success: boolean; message: string }>('/services/reorder', {
+    orderedIds,
+  });
+}

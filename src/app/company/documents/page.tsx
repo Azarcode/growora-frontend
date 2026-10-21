@@ -144,6 +144,7 @@ export default function CompanyDocumentsPage() {
 
   const handleUploadCompanyDoc = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (uploadCompanyMutation.isPending) return;
     if (!selectedFile) {
       setFormError('Please select a file to upload.');
       return;
@@ -162,7 +163,7 @@ export default function CompanyDocumentsPage() {
 
     try {
       await uploadCompanyMutation.mutateAsync(formData);
-      setFeedbackMsg('Company document uploaded securely to Cloudflare R2!');
+      setFeedbackMsg('Company document uploaded securely to your private vault!');
       setTimeout(() => setFeedbackMsg(null), 4000);
       resetForm();
     } catch (err: unknown) {
@@ -199,9 +200,10 @@ export default function CompanyDocumentsPage() {
   };
 
   const handleDelete = async (doc: AggregatedDocumentItem) => {
+    if (deleteCompanyDocMutation.isPending || deleteEmployeeDocMutation.isPending) return;
     if (
       !confirm(
-        `Are you sure you want to permanently delete "${doc.title}" from your private Cloudflare R2 storage?`,
+        `Are you sure you want to permanently delete "${doc.title}" from your private vault?`,
       )
     ) {
       return;
@@ -245,7 +247,7 @@ export default function CompanyDocumentsPage() {
             Document Repository
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Aggregated corporate documents and verified Employeerecords stored privately in Cloudflare R2.
+            Aggregated corporate documents and verified company records stored securely in your private vault.
           </p>
         </div>
 
@@ -477,7 +479,7 @@ export default function CompanyDocumentsPage() {
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-slate-900">Upload Corporate Document</h3>
-                  <p className="text-xs text-slate-500">Private Cloudflare R2 Bucket</p>
+                  <p className="text-xs text-slate-500">Private Encrypted Cloud Storage</p>
                 </div>
               </div>
               <button

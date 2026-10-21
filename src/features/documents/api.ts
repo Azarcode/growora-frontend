@@ -91,25 +91,39 @@ export async function getCompanyEmployees(): Promise<Employee[]> {
   return api.get<Employee[]>('/documents/employees');
 }
 
-export async function createCompanyEmployee(data: EmployeeInput): Promise<Employee> {
-  return api.post<Employee>('/documents/employees', data);
+export async function createCompanyEmployee(
+  data: EmployeeInput,
+  idempotencyKey?: string,
+): Promise<Employee> {
+  return api.post<Employee>('/documents/employees', data, { idempotencyKey });
 }
 
 export async function registerCompanyEmployeeWithDocument(
   formData: FormData,
+  idempotencyKey?: string,
 ): Promise<Employee> {
-  return api.post<Employee>('/documents/employees/register', formData);
+  return api.post<Employee>('/documents/employees/register', formData, {
+    idempotencyKey,
+  });
 }
 
 export async function updateCompanyEmployee(
   id: string,
   data: Partial<EmployeeInput>,
+  idempotencyKey?: string,
 ): Promise<Employee> {
-  return api.patch<Employee>(`/documents/employees/${id}`, data);
+  return api.patch<Employee>(`/documents/employees/${id}`, data, {
+    idempotencyKey,
+  });
 }
 
-export async function deleteCompanyEmployee(id: string): Promise<{ message: string }> {
-  return api.delete<{ message: string }>(`/documents/employees/${id}`);
+export async function deleteCompanyEmployee(
+  id: string,
+  idempotencyKey?: string,
+): Promise<{ message: string }> {
+  return api.delete<{ message: string }>(`/documents/employees/${id}`, {
+    idempotencyKey,
+  });
 }
 
 // ----------------- INDIVIDUAL DOCUMENTS -----------------
@@ -117,8 +131,13 @@ export async function getIndividualDocuments(): Promise<IndividualDocument[]> {
   return api.get<IndividualDocument[]>('/documents/individual');
 }
 
-export async function uploadIndividualDocument(formData: FormData): Promise<IndividualDocument> {
-  return api.post<IndividualDocument>('/documents/individual/upload', formData);
+export async function uploadIndividualDocument(
+  formData: FormData,
+  idempotencyKey?: string,
+): Promise<IndividualDocument> {
+  return api.post<IndividualDocument>('/documents/individual/upload', formData, {
+    idempotencyKey,
+  });
 }
 
 export async function getIndividualDocumentDownloadUrl(
@@ -127,8 +146,13 @@ export async function getIndividualDocumentDownloadUrl(
   return api.get<PresignedDownloadResponse>(`/documents/individual/${id}/presigned-download`);
 }
 
-export async function deleteIndividualDocument(id: string): Promise<{ message: string }> {
-  return api.delete<{ message: string }>(`/documents/individual/${id}`);
+export async function deleteIndividualDocument(
+  id: string,
+  idempotencyKey?: string,
+): Promise<{ message: string }> {
+  return api.delete<{ message: string }>(`/documents/individual/${id}`, {
+    idempotencyKey,
+  });
 }
 
 // ----------------- COMPANY DOCUMENTS -----------------
@@ -146,8 +170,13 @@ export async function getAllCompanyDocuments(): Promise<{
   }>('/documents/company/all');
 }
 
-export async function uploadCompanyDocument(formData: FormData): Promise<CompanyDocument> {
-  return api.post<CompanyDocument>('/documents/company/upload', formData);
+export async function uploadCompanyDocument(
+  formData: FormData,
+  idempotencyKey?: string,
+): Promise<CompanyDocument> {
+  return api.post<CompanyDocument>('/documents/company/upload', formData, {
+    idempotencyKey,
+  });
 }
 
 export async function getCompanyDocumentDownloadUrl(
@@ -156,8 +185,13 @@ export async function getCompanyDocumentDownloadUrl(
   return api.get<PresignedDownloadResponse>(`/documents/company/${id}/presigned-download`);
 }
 
-export async function deleteCompanyDocument(id: string): Promise<{ message: string }> {
-  return api.delete<{ message: string }>(`/documents/company/${id}`);
+export async function deleteCompanyDocument(
+  id: string,
+  idempotencyKey?: string,
+): Promise<{ message: string }> {
+  return api.delete<{ message: string }>(`/documents/company/${id}`, {
+    idempotencyKey,
+  });
 }
 
 // ----------------- EmployeeDOCUMENTS -----------------
@@ -168,20 +202,24 @@ export async function getEmployeeDocuments(employeeId: string): Promise<Employee
 export async function uploadEmployeeDocument(
   employeeId: string,
   formData: FormData,
+  idempotencyKey?: string,
 ): Promise<EmployeeDocument> {
   return api.post<EmployeeDocument>(
     `/documents/employees/${employeeId}/documents/upload`,
     formData,
+    { idempotencyKey },
   );
 }
 
 export async function replaceEmployeeDocument(
   documentId: string,
   formData: FormData,
+  idempotencyKey?: string,
 ): Promise<EmployeeDocument> {
   return api.put<EmployeeDocument>(
     `/documents/employee-documents/${documentId}/replace`,
     formData,
+    { idempotencyKey },
   );
 }
 
@@ -205,17 +243,21 @@ export async function getDirectEmployeeDocumentDownloadUrl(
 export async function deleteEmployeeDocument(
   employeeId: string,
   id: string,
+  idempotencyKey?: string,
 ): Promise<{ message: string }> {
   return api.delete<{ message: string }>(
     `/documents/employee-documents/${id}`,
+    { idempotencyKey },
   );
 }
 
 export async function deleteEmployeeDocumentDirect(
   id: string,
+  idempotencyKey?: string,
 ): Promise<{ message: string }> {
   return api.delete<{ message: string }>(
     `/documents/employee-documents/${id}`,
+    { idempotencyKey },
   );
 }
 
@@ -264,4 +306,12 @@ export async function adminTriggerExpiryCheck(): Promise<{
 }> {
   return api.post('/documents/admin/check-expiries');
 }
+
+export async function adminSendDocumentReminder(
+  id: string,
+  type: 'INDIVIDUAL' | 'COMPANY' | 'EMPLOYEE' = 'INDIVIDUAL',
+): Promise<{ message: string; recipient: string; documentTitle: string }> {
+  return api.post(`/documents/admin/documents/${id}/send-reminder?type=${type}`);
+}
+
 

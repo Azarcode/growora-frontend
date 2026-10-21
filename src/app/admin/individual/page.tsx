@@ -11,7 +11,11 @@ import {
 } from '@/features/individuals/hooks';
 import { Individual } from '@/features/individuals/api';
 import { adminUpdateIndividualSchema } from '@/features/individuals/schemas';
-import { useAdminIndividualDocuments } from '@/features/documents/hooks';
+import {
+  useAdminIndividualDocuments,
+  useAdminTriggerExpiryCheck,
+  useAdminSendDocumentReminder,
+} from '@/features/documents/hooks';
 import { getAdminDocumentDownloadUrl, IndividualDocument } from '@/features/documents/api';
 import { ApiError } from '@/lib/api';
 import {
@@ -32,6 +36,7 @@ import {
   AlertTriangle,
   Loader2,
   Save,
+  Send,
 } from 'lucide-react';
 
 // ----------------- DOCUMENTS MODAL -----------------
@@ -43,7 +48,10 @@ function IndividualDocumentsModal({
   onClose: () => void;
 }) {
   const { data: docs = [], isLoading } = useAdminIndividualDocuments(individual.id);
+  const sendReminderMutation = useAdminSendDocumentReminder();
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [sendingReminderId, setSendingReminderId] = useState<string | null>(null);
+  const [modalFeedback, setModalFeedback] = useState<string | null>(null);
 
   const handleDownload = async (doc: IndividualDocument) => {
     setDownloadingId(doc.id);
@@ -60,6 +68,31 @@ function IndividualDocumentsModal({
       alert('Failed to obtain download URL');
     } finally {
       setDownloadingId(null);
+    }
+  };
+
+  const handleSendReminder = async (doc: IndividualDocument) => {
+    if (!doc.expiryDate) {
+      alert('This document does not have an expiration date set.');
+      return;
+    }
+    setSendingReminderId(doc.id);
+    setModalFeedback(null);
+    try {
+      const res = await sendReminderMutation.mutateAsync({
+        id: doc.id,
+        type: 'INDIVIDUAL',
+      });
+      setModalFeedback(`Reminder email sent to ${res.recipient}!`);
+      setTimeout(() => setModalFeedback(null), 4000);
+    } catch (err: any) {
+      const errMsg =
+        err?.response?.data?.message ||
+        err?.message ||
+        (err instanceof ApiError ? err.message : 'Failed to send expiry reminder email.');
+      alert(errMsg);
+    } finally {
+      setSendingReminderId(null);
     }
   };
 
@@ -83,7 +116,7 @@ function IndividualDocumentsModal({
               <h2 className="text-base font-bold text-slate-900">
                 {individual.name}&apos;s Documents
               </h2>
-              <p className="text-xs text-slate-500">Cloudflare R2 Encrypted Vault</p>
+              <p className="text-xs text-slate-500">Secure Encrypted Vault</p>
             </div>
           </div>
           <button
@@ -95,6 +128,13 @@ function IndividualDocumentsModal({
         </div>
 
         <div className="p-6">
+          {modalFeedback && (
+            <div className="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 font-semibold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <span>{modalFeedback}</span>
+            </div>
+          )}
+
           {isLoading ? (
             <div className="py-12 flex flex-col items-center justify-center">
               <Loader2 className="w-7 h-7 text-[#001254] animate-spin mb-2" />
@@ -127,28 +167,46 @@ function IndividualDocumentsModal({
                         </span>
                         <span>•</span>
                         <span>{formatFileSize(doc.fileSize)}</span>
-                        <span>•</span>
-                        <span>
-                          {new Date(doc.createdAt).toLocaleDateString(undefined, {
-                            dateStyle: 'short',
-                          })}
-                        </span>
+                        {doc.expiryDate && (
+                          <>
+                            <span>•</span>
+                            <span className="font-semibold text-amber-700">
+                              Exp: {new Date(doc.expiryDate).toLocaleDateString(undefined, { dateStyle: 'short' })}
+                            </span>
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>
 
-                  <button
-                    onClick={() => handleDownload(doc)}
-                    disabled={downloadingId === doc.id}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#001254] rounded-lg text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
-                  >
-                    {downloadingId === doc.id ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Download className="w-3.5 h-3.5" />
-                    )}
-                    <span>Download</span>
-                  </button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      onClick={() => handleSendReminder(doc)}
+                      disabled={sendingReminderId === doc.id || !doc.expiryDate}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/80 rounded-lg text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                      title={doc.expiryDate ? 'Send Expiry Notice Email to User' : 'No Expiry Date Set'}
+                    >
+                      {sendingReminderId === doc.id ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-700" />
+                      ) : (
+                        <Send className="w-3.5 h-3.5 text-amber-700" />
+                      )}
+                      <span>Send Mail</span>
+                    </button>
+
+                    <button
+                      onClick={() => handleDownload(doc)}
+                      disabled={downloadingId === doc.id}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#001254] rounded-lg text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      {downloadingId === doc.id ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Download className="w-3.5 h-3.5" />
+                      )}
+                      <span>Download</span>
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -398,6 +456,7 @@ function EditIndividualModal({
 export default function AdminIndividualsPage() {
   const { data: individuals = [], isLoading, error } = useIndividuals();
   const deleteMutation = useDeleteIndividual();
+  const triggerExpiryMutation = useAdminTriggerExpiryCheck();
 
   const [search, setSearch] = useState('');
   const [selectedDetails, setSelectedDetails] = useState<Individual | null>(null);
@@ -413,6 +472,24 @@ export default function AdminIndividualsPage() {
       ind.phone.toLowerCase().includes(q)
     );
   });
+
+  const handleTriggerExpiryScan = async () => {
+    try {
+      const res = await triggerExpiryMutation.mutateAsync();
+      setFeedback(
+        res.sentCount > 0
+          ? `Expiry check completed! Sent ${res.sentCount} reminder email(s) successfully.`
+          : 'Expiry scan completed: No pending 1-month document reminders.',
+      );
+      setTimeout(() => setFeedback(null), 5000);
+    } catch (err: any) {
+      const errMsg =
+        err?.response?.data?.message ||
+        err?.message ||
+        'Failed to execute document expiry email scan.';
+      alert(errMsg);
+    }
+  };
 
   const handleDelete = async (ind: Individual) => {
     if (!confirm(`Are you sure you want to delete ${ind.name}? This will remove all their personal document records.`)) {
@@ -445,16 +522,32 @@ export default function AdminIndividualsPage() {
                 </p>
               </div>
 
-              {/* Search */}
-              <div className="relative w-full sm:w-72">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search by name, email, phone..."
-                  className="w-full pl-10 pr-4 py-2.5 bg-white text-slate-900 rounded-xl text-sm border border-slate-200 focus:border-[#001254] focus:outline-none"
-                />
+              {/* Actions & Search */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <button
+                  onClick={handleTriggerExpiryScan}
+                  disabled={triggerExpiryMutation.isPending}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#001254] hover:bg-[#001c7d] text-white text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50 shrink-0"
+                  title="Scan all personal documents and send 1-month expiry reminder emails"
+                >
+                  {triggerExpiryMutation.isPending ? (
+                    <Loader2 className="w-4 h-4 animate-spin text-white" />
+                  ) : (
+                    <Send className="w-4 h-4 text-white" />
+                  )}
+                  <span>Send 1-Month Expiry Mails</span>
+                </button>
+
+                <div className="relative w-full sm:w-72">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search by name, email, phone..."
+                    className="w-full pl-10 pr-4 py-2.5 bg-white text-slate-900 rounded-xl text-sm border border-slate-200 focus:border-[#001254] focus:outline-none"
+                  />
+                </div>
               </div>
             </div>
 
@@ -493,7 +586,6 @@ export default function AdminIndividualsPage() {
                         <th className="py-4 px-6">Personal User</th>
                         <th className="py-4 px-6">Phone Number</th>
                         <th className="py-4 px-6">Status</th>
-                        <th className="py-4 px-6">Vault Docs</th>
                         <th className="py-4 px-6">Registered On</th>
                         <th className="py-4 px-6 text-right">Actions</th>
                       </tr>
@@ -508,7 +600,7 @@ export default function AdminIndividualsPage() {
                               </div>
                               <div className="overflow-hidden">
                                 <Link
-                                  href={`/individuals/${ind.id}`}
+                                  href={`/admin/individual/${ind.id}`}
                                   className="font-bold text-slate-900 hover:text-[#001254] hover:underline truncate block"
                                 >
                                   {ind.name}
@@ -538,15 +630,6 @@ export default function AdminIndividualsPage() {
                               )}
                             </span>
                           </td>
-                          <td className="py-4 px-6">
-                            <Link
-                              href={`/individuals/${ind.id}`}
-                              className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold cursor-pointer transition-colors"
-                            >
-                              <FileText className="w-3.5 h-3.5 text-[#001254]" />
-                              <span>{ind._count?.individualDocuments ?? 0} files</span>
-                            </Link>
-                          </td>
                           <td className="py-4 px-6 text-xs text-slate-500">
                             {new Date(ind.createdAt).toLocaleDateString(undefined, {
                               dateStyle: 'medium',
@@ -554,7 +637,7 @@ export default function AdminIndividualsPage() {
                           </td>
                           <td className="py-4 px-6 text-right space-x-1">
                             <Link
-                              href={`/individuals/${ind.id}`}
+                              href={`/admin/individual/${ind.id}`}
                               title="View Detailed Page"
                               className="p-2 text-slate-500 hover:text-[#001254] hover:bg-slate-100 rounded-lg inline-flex items-center cursor-pointer"
                             >
@@ -562,7 +645,7 @@ export default function AdminIndividualsPage() {
                             </Link>
                             <button
                               onClick={() => setEditingIndividual(ind)}
-                              title="Edit Employee"
+                              title="Edit Individual"
                               className="p-2 text-slate-500 hover:text-blue-600 hover:bg-slate-100 rounded-lg cursor-pointer"
                             >
                               <Edit2 className="w-4 h-4" />

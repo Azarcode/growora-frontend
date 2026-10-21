@@ -73,7 +73,7 @@ function LoginForm() {
     try {
       if (accountType === 'individual') {
         await loginIndividual({ email: email.trim().toLowerCase(), password });
-        router.push('/individual/dashboard');
+        router.push('/personal/dashboard');
       } else {
         await loginCompany({ email: email.trim().toLowerCase(), password });
         router.push('/company/dashboard');

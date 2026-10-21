@@ -1,9 +1,15 @@
 import axios, { AxiosError, AxiosRequestConfig } from 'axios';
 import { ApiErrorResponse } from '@/types';
+import { generateIdempotencyKey, deduplicateInFlight } from './idempotency';
 
 const RAW_API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
-// Normalize API URL to ensure consistency
-const BASE_URL = RAW_API_URL.replace(/\/+$/, '');
+// Normalize API URL to ensure consistency with NestJS global /api prefix
+const trimmedUrl = RAW_API_URL.trim().replace(/\/+$/, '');
+const BASE_URL = trimmedUrl.endsWith('/api') ? trimmedUrl : `${trimmedUrl}/api`;
+
+export interface IdempotentRequestConfig extends AxiosRequestConfig {
+  idempotencyKey?: string;
+}
 
 export class ApiError extends Error {
   public statusCode: number;
@@ -26,13 +32,27 @@ export const axiosInstance = axios.create({
   },
 });
 
-// Auto-delete Content-Type for FormData so Axios sets multipart/form-data with proper boundary
+// Auto-delete Content-Type for FormData and attach Idempotency-Key for mutating requests
 axiosInstance.interceptors.request.use((config) => {
   if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
     if (config.headers) {
       delete config.headers['Content-Type'];
     }
   }
+
+  // Ensure all mutating requests carry an Idempotency-Key header
+  const method = config.method?.toUpperCase();
+  if (method && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+    const existingKey =
+      config.headers?.['Idempotency-Key'] || config.headers?.['idempotency-key'];
+    if (!existingKey) {
+      if (!config.headers) {
+        config.headers = {} as any;
+      }
+      config.headers['Idempotency-Key'] = generateIdempotencyKey();
+    }
+  }
+
   return config;
 });
 
@@ -70,23 +90,92 @@ export const api = {
     return response.data;
   },
 
-  post: async <T>(endpoint: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> => {
-    const response = await axiosInstance.post<T>(endpoint, data, config);
-    return response.data;
+  post: async <T>(
+    endpoint: string,
+    data?: unknown,
+    config?: IdempotentRequestConfig,
+  ): Promise<T> => {
+    const reqConfig = { ...config };
+    if (reqConfig.idempotencyKey) {
+      reqConfig.headers = {
+        ...reqConfig.headers,
+        'Idempotency-Key': reqConfig.idempotencyKey,
+      };
+    }
+    const key =
+      reqConfig.idempotencyKey ||
+      (reqConfig.headers?.['Idempotency-Key'] as string) ||
+      `post:${endpoint}`;
+
+    return deduplicateInFlight(key, async () => {
+      const response = await axiosInstance.post<T>(endpoint, data, reqConfig);
+      return response.data;
+    });
   },
 
-  put: async <T>(endpoint: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> => {
-    const response = await axiosInstance.put<T>(endpoint, data, config);
-    return response.data;
+  put: async <T>(
+    endpoint: string,
+    data?: unknown,
+    config?: IdempotentRequestConfig,
+  ): Promise<T> => {
+    const reqConfig = { ...config };
+    if (reqConfig.idempotencyKey) {
+      reqConfig.headers = {
+        ...reqConfig.headers,
+        'Idempotency-Key': reqConfig.idempotencyKey,
+      };
+    }
+    const key =
+      reqConfig.idempotencyKey ||
+      (reqConfig.headers?.['Idempotency-Key'] as string) ||
+      `put:${endpoint}`;
+
+    return deduplicateInFlight(key, async () => {
+      const response = await axiosInstance.put<T>(endpoint, data, reqConfig);
+      return response.data;
+    });
   },
 
-  patch: async <T>(endpoint: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> => {
-    const response = await axiosInstance.patch<T>(endpoint, data, config);
-    return response.data;
+  patch: async <T>(
+    endpoint: string,
+    data?: unknown,
+    config?: IdempotentRequestConfig,
+  ): Promise<T> => {
+    const reqConfig = { ...config };
+    if (reqConfig.idempotencyKey) {
+      reqConfig.headers = {
+        ...reqConfig.headers,
+        'Idempotency-Key': reqConfig.idempotencyKey,
+      };
+    }
+    const key =
+      reqConfig.idempotencyKey ||
+      (reqConfig.headers?.['Idempotency-Key'] as string) ||
+      `patch:${endpoint}`;
+
+    return deduplicateInFlight(key, async () => {
+      const response = await axiosInstance.patch<T>(endpoint, data, reqConfig);
+      return response.data;
+    });
   },
 
-  delete: async <T>(endpoint: string, config?: AxiosRequestConfig): Promise<T> => {
-    const response = await axiosInstance.delete<T>(endpoint, config);
-    return response.data;
+  delete: async <T>(endpoint: string, config?: IdempotentRequestConfig): Promise<T> => {
+    const reqConfig = { ...config };
+    if (reqConfig.idempotencyKey) {
+      reqConfig.headers = {
+        ...reqConfig.headers,
+        'Idempotency-Key': reqConfig.idempotencyKey,
+      };
+    }
+    const key =
+      reqConfig.idempotencyKey ||
+      (reqConfig.headers?.['Idempotency-Key'] as string) ||
+      `delete:${endpoint}`;
+
+    return deduplicateInFlight(key, async () => {
+      const response = await axiosInstance.delete<T>(endpoint, reqConfig);
+      return response.data;
+    });
   },
 };
+

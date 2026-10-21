@@ -57,8 +57,11 @@ export interface CompanyLoginResponse {
 // 1. Register Company
 export async function registerCompany(
   data: Omit<CompanyRegistrationInput, 'confirmPassword'>,
+  idempotencyKey?: string,
 ): Promise<RegisterCompanyResponse> {
-  return api.post<RegisterCompanyResponse>('/companies/register', data);
+  return api.post<RegisterCompanyResponse>('/companies/register', data, {
+    idempotencyKey,
+  });
 }
 
 // 2. Verify Registration OTP

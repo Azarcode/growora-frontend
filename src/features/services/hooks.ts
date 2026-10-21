@@ -7,6 +7,7 @@ import {
   createService,
   updateService,
   deleteService,
+  reorderServices,
 } from './api';
 import { CreateServiceInput, UpdateServiceInput } from './schemas';
 
@@ -61,6 +62,17 @@ export function useDeleteService() {
 
   return useMutation({
     mutationFn: (id: string) => deleteService(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: SERVICE_QUERY_KEYS.list });
+    },
+  });
+}
+
+export function useReorderServices() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (orderedIds: string[]) => reorderServices(orderedIds),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: SERVICE_QUERY_KEYS.list });
     },

@@ -14,7 +14,6 @@ import {
   AlertCircle,
   Eye,
   EyeOff,
-  ArrowRight,
 } from 'lucide-react';
 
 export default function CompanySettingsPage() {
@@ -102,13 +101,6 @@ export default function CompanySettingsPage() {
               <p className="text-xs text-slate-500">Corporate portal access credentials</p>
             </div>
           </div>
-          <Link
-            href="/company/Employee"
-            className="text-xs font-bold text-[#001254] hover:underline inline-flex items-center gap-1 cursor-pointer"
-          >
-            <span>Edit Employee</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">

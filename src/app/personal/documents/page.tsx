@@ -23,7 +23,7 @@ import {
   FileCheck,
 } from 'lucide-react';
 
-export default function IndividualDocumentsPage() {
+export default function PersonalDocumentsPage() {
   const { data: documents = [], isLoading, error } = useIndividualDocuments();
   const uploadMutation = useUploadIndividualDocument();
   const deleteMutation = useDeleteIndividualDocument();
@@ -65,6 +65,7 @@ export default function IndividualDocumentsPage() {
 
   const handleUploadSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (uploadMutation.isPending) return;
     if (!selectedFile) {
       setFormError('Please select a file to upload.');
       return;
@@ -83,7 +84,7 @@ export default function IndividualDocumentsPage() {
 
     try {
       await uploadMutation.mutateAsync(formData);
-      setFeedbackMsg('Document uploaded securely to Cloudflare R2!');
+      setFeedbackMsg('Document uploaded securely to your private vault!');
       setTimeout(() => setFeedbackMsg(null), 4000);
       resetForm();
     } catch (err: unknown) {
@@ -116,6 +117,7 @@ export default function IndividualDocumentsPage() {
   };
 
   const handleDelete = async (id: string) => {
+    if (deleteMutation.isPending) return;
     if (!confirm('Are you sure you want to permanently delete this document?')) return;
     try {
       await deleteMutation.mutateAsync(id);
@@ -144,7 +146,7 @@ export default function IndividualDocumentsPage() {
             My Documents
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Store and manage your private documents in secure Cloudflare R2 storage.
+            Store and manage your private documents in secure encrypted cloud storage.
           </p>
         </div>
 
@@ -279,7 +281,7 @@ export default function IndividualDocumentsPage() {
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-slate-900">Upload Private Document</h3>
-                  <p className="text-xs text-slate-500">Secure Cloudflare R2 Storage</p>
+                  <p className="text-xs text-slate-500">Secure Encrypted Cloud Vault</p>
                 </div>
               </div>
               <button

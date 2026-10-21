@@ -103,7 +103,7 @@ export function EmployeeDetailsModal({ employee, onClose, onEdit }: EmployeeDeta
       const formData = new FormData();
       formData.append('file', file);
       await replaceDocMutation.mutateAsync({ documentId: docId, formData });
-      setFeedbackMsg('Document replaced successfully in Cloudflare R2.');
+      setFeedbackMsg('Document replaced and saved successfully.');
       setTimeout(() => setFeedbackMsg(null), 4000);
     } catch (err: unknown) {
       if (err instanceof ApiError) {
@@ -117,7 +117,7 @@ export function EmployeeDetailsModal({ employee, onClose, onEdit }: EmployeeDeta
   };
 
   const handleDeleteDoc = async (docId: string) => {
-    if (!confirm('Are you sure you want to delete this document from Cloudflare R2?')) return;
+    if (!confirm('Are you sure you want to delete this document?')) return;
     setActionError(null);
     try {
       await deleteDocMutation.mutateAsync(docId);
@@ -250,7 +250,7 @@ export function EmployeeDetailsModal({ employee, onClose, onEdit }: EmployeeDeta
                   Associated Documents
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Private Cloudflare R2 storage files tied to this employee.
+                  Private encrypted storage files tied to this employee.
                 </p>
               </div>
 
@@ -335,7 +335,7 @@ export function EmployeeDetailsModal({ employee, onClose, onEdit }: EmployeeDeta
                     ) : (
                       <FileCheck className="w-3.5 h-3.5" />
                     )}
-                    <span>Upload to R2</span>
+                    <span>Upload Document</span>
                   </button>
                 </div>
               </form>
@@ -403,7 +403,7 @@ export function EmployeeDetailsModal({ employee, onClose, onEdit }: EmployeeDeta
 
                       {/* Replace Document Button */}
                       <label
-                        title="Replace Document in R2"
+                        title="Replace Document"
                         className={`p-2 text-slate-600 hover:text-[#001254] hover:bg-slate-100 rounded-xl transition-colors cursor-pointer ${replacingDocId === doc.id ? 'opacity-50 pointer-events-none' : ''
                           }`}
                       >
@@ -444,7 +444,7 @@ export function EmployeeDetailsModal({ employee, onClose, onEdit }: EmployeeDeta
         <div className="p-5 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-xs text-slate-400">
             <Shield className="w-3.5 h-3.5 text-slate-400" />
-            <span>Private S3/R2 presigned authentication</span>
+            <span>Private encrypted secure storage</span>
           </div>
           <button
             onClick={onClose}

@@ -7,6 +7,10 @@ import {
   createAdmin,
   updateAdmin,
   deleteAdmin,
+  getAdminNotifications,
+  markNotificationsAsRead,
+  clearAdminNotifications,
+  NotificationsResponse,
 } from './api';
 import { CreateAdminInput, UpdateAdminInput } from './schemas';
 import { AUTH_QUERY_KEYS } from '@/features/auth/hooks';
@@ -62,6 +66,34 @@ export function useDeleteAdmin() {
     mutationFn: (id: string) => deleteAdmin(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEYS.list });
+    },
+  });
+}
+
+export function useAdminNotifications() {
+  return useQuery<NotificationsResponse>({
+    queryKey: ['admin', 'notifications'],
+    queryFn: getAdminNotifications,
+    refetchInterval: 15000, // Poll every 15 seconds
+  });
+}
+
+export function useMarkNotificationsRead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: markNotificationsAsRead,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'notifications'] });
+    },
+  });
+}
+
+export function useClearNotifications() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: clearAdminNotifications,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'notifications'] });
     },
   });
 }

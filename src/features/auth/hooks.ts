@@ -18,7 +18,7 @@ export function useLogin() {
     onSuccess: (data) => {
       // Set the active session user in TanStack Query cache
       queryClient.setQueryData(AUTH_QUERY_KEYS.me, data.user);
-      router.push('/dashboard');
+      router.push('/admin');
     },
   });
 }

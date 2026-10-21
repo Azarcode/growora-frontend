@@ -33,7 +33,7 @@ const COUNTRY_CODES = [
   { code: '+961', country: 'LBN' },
 ];
 
-export default function IndividualEmployeePage() {
+export default function PersonalProfilePage() {
   const { data: individual, isLoading } = useIndividualMe();
   const updateEmployeeMutation = useUpdateIndividualEmployee();
 
@@ -87,12 +87,12 @@ export default function IndividualEmployeePage() {
         name: name.trim(),
         phone: fullPhone,
       });
-      setSuccessMsg('Your personal Employee has been successfully updated.');
+      setSuccessMsg('Your personal profile has been successfully updated.');
     } catch (err: unknown) {
       if (err instanceof ApiError) {
         setServerError(err.message);
       } else {
-        setServerError('Failed to update Employee. Please try again.');
+        setServerError('Failed to update profile. Please try again.');
       }
     }
   };
@@ -110,7 +110,7 @@ export default function IndividualEmployeePage() {
       {/* Header */}
       <div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-[#001254] tracking-tight">
-          Personal Employee
+          Personal Profile
         </h1>
         <p className="text-sm text-slate-500 mt-1">
           View and manage your registered personal account details.
@@ -252,7 +252,7 @@ export default function IndividualEmployeePage() {
               ) : (
                 <>
                   <Save className="w-4 h-4" />
-                  <span>Save Employee Changes</span>
+                  <span>Save Profile Changes</span>
                 </>
               )}
             </button>

@@ -615,7 +615,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: AddEmployeeModa
                   {selectedFile.type === 'application/pdf' && (
                     <div className="p-3 bg-blue-50/60 rounded-xl border border-blue-100 text-xs text-blue-900 flex items-center gap-2">
                       <FileCheck className="w-4 h-4 text-blue-700 shrink-0" />
-                      <span>PDF Document verified ({formatFileSize(selectedFile.size)}). Ready for encrypted storage in Cloudflare R2.</span>
+                      <span>PDF Document verified ({formatFileSize(selectedFile.size)}). Ready for secure encrypted storage.</span>
                     </div>
                   )}
                 </div>
@@ -728,7 +728,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: AddEmployeeModa
                 <div className="text-xs text-emerald-800 leading-relaxed">
                   <p className="font-bold">Private Storage Compliance</p>
                   <p className="text-[11px] text-emerald-700 mt-0.5">
-                    Upon submission, document metadata will be recorded in PostgreSQL and the encrypted file will be stored in your company&apos;s private Cloudflare R2 bucket.
+                    Upon submission, document records will be securely registered and the encrypted file will be stored in your company&apos;s private cloud vault.
                   </p>
                 </div>
               </div>

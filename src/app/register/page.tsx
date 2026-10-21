@@ -9,6 +9,7 @@ import { registerIndividual } from '@/features/individuals/api';
 import { companyRegistrationSchema, VALID_EMIRATES } from '@/features/companies/schemas';
 import { registerCompany } from '@/features/companies/api';
 import { ApiError } from '@/lib/api';
+import { generateIdempotencyKey } from '@/lib/idempotency';
 import {
   User,
   Building2,
@@ -83,6 +84,7 @@ function RegisterForm() {
 
   const handlePersonalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setServerError(null);
     setFieldErrors({});
 
@@ -108,13 +110,17 @@ function RegisterForm() {
     }
 
     setIsSubmitting(true);
+    const idempotencyKey = generateIdempotencyKey();
     try {
-      await registerIndividual({
-        name: persName.trim(),
-        phone: formattedPhone,
-        email: persEmail.trim().toLowerCase(),
-        password: persPassword,
-      });
+      await registerIndividual(
+        {
+          name: persName.trim(),
+          phone: formattedPhone,
+          email: persEmail.trim().toLowerCase(),
+          password: persPassword,
+        },
+        idempotencyKey,
+      );
 
       router.push(
         `/verify-otp?type=individual&email=${encodeURIComponent(persEmail.trim().toLowerCase())}`,
@@ -132,6 +138,7 @@ function RegisterForm() {
 
   const handleCompanySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setServerError(null);
     setFieldErrors({});
 
@@ -160,16 +167,20 @@ function RegisterForm() {
     }
 
     setIsSubmitting(true);
+    const idempotencyKey = generateIdempotencyKey();
     try {
-      await registerCompany({
-        name: compName.trim(),
-        phone: formattedPhone,
-        email: compEmail.trim().toLowerCase(),
-        emirate: compEmirate as any,
-        totalEmployees: parseInt(compTotalEmployees, 10),
-        address: compAddress.trim() || undefined,
-        password: compPassword,
-      });
+      await registerCompany(
+        {
+          name: compName.trim(),
+          phone: formattedPhone,
+          email: compEmail.trim().toLowerCase(),
+          emirate: compEmirate as any,
+          totalEmployees: parseInt(compTotalEmployees, 10),
+          address: compAddress.trim() || undefined,
+          password: compPassword,
+        },
+        idempotencyKey,
+      );
 
       router.push(
         `/verify-otp?type=company&email=${encodeURIComponent(compEmail.trim().toLowerCase())}`,

@@ -101,15 +101,19 @@ function VerifyOtpContent() {
     try {
       if (accountType === 'individual') {
         await verifyIndividualOtp({ email: email.trim().toLowerCase(), otp });
-        setSuccessMsg('Email verified successfully! Redirecting to your dashboard...');
+        setSuccessMsg('Email verified successfully! Redirecting to login...');
         setTimeout(() => {
-          router.push('/individual/dashboard');
+          router.push(
+            `/login?type=individual&email=${encodeURIComponent(email.trim().toLowerCase())}&verified=true`,
+          );
         }, 1200);
       } else {
         await verifyCompanyOtp({ email: email.trim().toLowerCase(), otp });
-        setSuccessMsg('Company verified successfully! Redirecting to your dashboard...');
+        setSuccessMsg('Company verified successfully! Redirecting to login...');
         setTimeout(() => {
-          router.push('/company/dashboard');
+          router.push(
+            `/login?type=company&email=${encodeURIComponent(email.trim().toLowerCase())}&verified=true`,
+          );
         }, 1200);
       }
     } catch (err: unknown) {

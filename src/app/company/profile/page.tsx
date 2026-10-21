@@ -302,7 +302,7 @@ export default function CompanyProfilePage() {
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
         onSuccess={(createdName) => {
-          setEmployeeFeedbackMsg(`Employee "${createdName}" successfully registered and documents stored in R2.`);
+          setEmployeeFeedbackMsg(`Employee "${createdName}" successfully registered and documents saved securely.`);
           setTimeout(() => setEmployeeFeedbackMsg(null), 5000);
         }}
       />

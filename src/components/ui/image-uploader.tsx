@@ -73,12 +73,20 @@ export function ImageUploader({ value, onChange, disabled }: ImageUploaderProps)
       />
 
       {value ? (
-        <div className="relative group border border-slate-200 rounded-xl overflow-hidden bg-white shadow-xs flex items-center justify-center max-h-52">
+        <div className="relative group border border-slate-200 rounded-xl overflow-hidden bg-slate-100 shadow-xs flex items-center justify-center aspect-[16/10] max-h-56">
+          {/* Ambient blur */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={value}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover blur-xl opacity-30 scale-110 pointer-events-none"
+          />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={value}
             alt="Uploaded Preview"
-            className="w-full h-52 object-cover rounded-xl"
+            className="w-full h-full object-contain relative z-10 rounded-xl"
           />
           <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5 bg-emerald-600/90 text-white text-[11px] font-medium px-2 py-0.5 rounded-full shadow-sm">
             <CheckCircle2 className="w-3 h-3" />

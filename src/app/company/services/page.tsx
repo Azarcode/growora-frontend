@@ -80,16 +80,24 @@ export default function CompanyServicesPage() {
               className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col hover:shadow-md transition-all group"
             >
               {service.imageUrl ? (
-                <div className="h-44 w-full relative overflow-hidden bg-slate-100">
+                <div className="relative aspect-[3/2] w-full bg-slate-100 overflow-hidden flex items-center justify-center">
+                  <Image
+                    src={service.imageUrl}
+                    alt=""
+                    fill
+                    aria-hidden="true"
+                    className="object-cover blur-xl opacity-30 scale-110 pointer-events-none"
+                  />
                   <Image
                     src={service.imageUrl}
                     alt={service.title}
                     fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-300"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    className="object-contain relative z-10 group-hover:scale-105 transition-transform duration-300"
                   />
                 </div>
               ) : (
-                <div className="h-44 w-full bg-gradient-to-br from-[#001254] to-blue-900 flex items-center justify-center text-white/40">
+                <div className="aspect-[3/2] w-full bg-gradient-to-br from-[#001254] to-blue-900 flex items-center justify-center text-white/40">
                   <Building2 className="w-12 h-12 text-blue-200/40" />
                 </div>
               )}
@@ -127,12 +135,20 @@ export default function CompanyServicesPage() {
         <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
           <div className="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-100 overflow-hidden">
             {selectedService.imageUrl && (
-              <div className="h-52 w-full relative bg-slate-100">
+              <div className="relative aspect-[16/10] w-full bg-slate-100 overflow-hidden flex items-center justify-center">
+                <Image
+                  src={selectedService.imageUrl}
+                  alt=""
+                  fill
+                  aria-hidden="true"
+                  className="object-cover blur-xl opacity-30 scale-110 pointer-events-none"
+                />
                 <Image
                   src={selectedService.imageUrl}
                   alt={selectedService.title}
                   fill
-                  className="object-cover"
+                  sizes="(max-width: 768px) 100vw, 600px"
+                  className="object-contain relative z-10"
                 />
               </div>
             )}

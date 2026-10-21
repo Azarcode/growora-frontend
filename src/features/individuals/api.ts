@@ -42,8 +42,11 @@ export interface IndividualLoginResponse {
 // 1. Register Individual
 export async function registerIndividual(
   data: Omit<IndividualRegistrationInput, 'confirmPassword'>,
+  idempotencyKey?: string,
 ): Promise<RegisterIndividualResponse> {
-  return api.post<RegisterIndividualResponse>('/individuals/register', data);
+  return api.post<RegisterIndividualResponse>('/individuals/register', data, {
+    idempotencyKey,
+  });
 }
 
 // 2. Verify Registration OTP

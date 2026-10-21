@@ -30,7 +30,7 @@ import {
   User,
 } from 'lucide-react';
 
-export default function EnquiriesPage() {
+export default function AdminEnquiriesPage() {
   const { data: enquiries = [], isLoading, refetch, isRefetching } = useConsultations();
   const { mutate: updateStatus, isPending: isUpdatingStatus } = useUpdateConsultationStatus();
   const { mutate: deleteEnquiry, isPending: isDeleting } = useDeleteConsultation();

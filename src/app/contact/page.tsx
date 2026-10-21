@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { PublicHeader } from '@/components/layout/public-header';
+import { PublicFooter } from '@/components/layout/public-footer';
 import {
   Building2,
   Mail,
@@ -82,157 +84,96 @@ export default function ContactPage() {
 
   return (
     <div className="min-h-screen bg-white text-slate-800 font-poppins selection:bg-[#001254] selection:text-white flex flex-col">
-      {/* ── TOP ANNOUNCEMENT BAR ── */}
-      <div className="bg-[#001254] text-white text-xs sm:text-sm font-medium py-2.5 px-4 text-center tracking-wide flex items-center justify-center gap-2 relative z-50">
-        <Image
-          src="/icon.png"
-          alt="UAE Flag"
-          width={20}
-          height={20}
-          className="w-5 h-5 rounded-full object-cover shrink-0"
-        />
-        <span>Start your UAE business journey today. Free consultation available.</span>
-      </div>
-
-      {/* ── NAVIGATION ── */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-100 transition-all">
-        <div className="w-full px-6 sm:px-10 lg:px-16 h-20 flex items-center justify-between max-w-[1600px] mx-auto">
-          <Link href="/" className="flex items-center gap-2 group shrink-0">
-            <Image
-              src="/logo.png"
-              alt="Growora Logo"
-              width={160}
-              height={42}
-              priority
-              className="h-10 w-auto object-contain transition-opacity duration-200 group-hover:opacity-80"
-            />
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
-            <Link href="/" className="hover:text-[#001254] transition-colors">
-              Home
-            </Link>
-            <Link href="/#services" className="hover:text-[#001254] transition-colors">
-              Services
-            </Link>
-            <Link href="/#news" className="hover:text-[#001254] transition-colors">
-              News
-            </Link>
-            <Link href="/#blogs" className="hover:text-[#001254] transition-colors">
-              Blogs
-            </Link>
-            <Link href="/contact" className="text-[#001254] font-bold transition-colors">
-              Contact Us
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <Link
-              href="/login"
-              className="hidden sm:inline-flex px-4 py-2 text-sm font-semibold text-slate-700 hover:text-[#001254] transition-colors"
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/register"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#001254] hover:bg-[#001c7d] text-white text-sm font-semibold shadow-md shadow-[#001254]/15 hover:shadow-lg hover:shadow-[#001254]/25 transition-all duration-200 cursor-pointer"
-            >
-              <Building2 className="w-4 h-4" />
-              <span>Get Started</span>
-            </Link>
-          </div>
-        </div>
-      </header>
+      {/* ── PUBLIC RESPONSIVE HEADER WITH MOBILE DRAWER ── */}
+      <PublicHeader activeRoute="contact" />
 
       {/* ── MAIN CONTENT (Zero-whitespace split section) ── */}
-      <main className="flex-1 w-full bg-slate-50/50 py-10 lg:py-16">
-        <div className="w-full px-6 sm:px-10 lg:px-16 max-w-[1600px] mx-auto">
+      <main className="flex-1 w-full bg-slate-50/50 py-8 sm:py-12 lg:py-16">
+        <div className="w-full px-4 sm:px-8 lg:px-16 max-w-[1600px] mx-auto">
           {/* Section Header */}
-          <div className="max-w-3xl mb-10 lg:mb-12">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-[1.15]">
+          <div className="max-w-3xl mb-8 sm:mb-10 lg:mb-12">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-[1.15]">
               Get in Touch for a{' '}
               <span className="text-[#001254]">Free Consultation</span>
             </h1>
-            <p className="text-base sm:text-lg text-slate-600 mt-3 leading-relaxed">
-              Connect with our licensed business formation specialists in Abu Dhabi for corporate setup,
-              free zones, visas, and banking solutions.
+            <p className="text-sm sm:text-base lg:text-lg text-slate-600 mt-2 sm:mt-3 leading-relaxed">
+              Connect with our licensed business formation specialists for corporate setup,
+              free zones, visas, and banking solutions across all 7 UAE Emirates.
             </p>
           </div>
 
           {/* 2-Column Split: Left = Company Info, Right = Consultation Form */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-stretch">
             {/* ── LEFT: Company Information ── */}
-            <div className="lg:col-span-5 bg-[#001254] text-white rounded-3xl p-8 sm:p-10 flex flex-col justify-between shadow-xl shadow-[#001254]/15 relative overflow-hidden">
+            <div className="lg:col-span-5 bg-[#001254] text-white rounded-3xl p-5 sm:p-8 lg:p-10 flex flex-col justify-between shadow-xl shadow-[#001254]/15 relative overflow-hidden">
               {/* Background ambient accent */}
               <div className="absolute top-0 right-0 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
               <div className="absolute bottom-0 left-0 w-60 h-60 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
-              <div className="relative z-10 space-y-8">
+              <div className="relative z-10 space-y-6 sm:space-y-8">
                 <div>
-                  <h2 className="text-2xl font-bold tracking-tight text-white">
-                    Growora Corporate Headquarters
+                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                    Growora Advisory &amp; Support
                   </h2>
-                  <p className="text-blue-100 text-sm mt-2 leading-relaxed">
+                  <p className="text-blue-100 text-xs sm:text-sm mt-2 leading-relaxed">
                     Licensed UAE Business Setup &amp; Advisory Services. Supporting entrepreneurs and
-                    enterprises across Abu Dhabi, Dubai, and all UAE jurisdictions.
+                    enterprises across all 7 UAE Emirates and free zones.
                   </p>
                 </div>
 
                 {/* Contact Points */}
-                <div className="space-y-6">
-                  <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center shrink-0 border border-white/10 text-blue-200">
-                      <MapPin className="w-5 h-5" />
-                    </div>
-                    {/* <div>
-                      <p className="text-xs font-semibold text-blue-200 uppercase tracking-wider">
-                        Office Location
-                      </p>
-                      <p className="text-sm font-medium text-white mt-0.5 leading-snug">
-                        ADGM Square, Al Maryah Island,
-                        <br />
-                        Abu Dhabi, United Arab Emirates
-                      </p>
-                    </div> */}
-                  </div>
-
-                  <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center shrink-0 border border-white/10 text-blue-200">
-                      <Phone className="w-5 h-5" />
+                <div className="space-y-5 sm:space-y-6">
+                  <div className="flex items-start gap-3.5 sm:gap-4">
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/10 flex items-center justify-center shrink-0 border border-white/10 text-blue-200">
+                      <MapPin className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-blue-200 uppercase tracking-wider">
+                      <p className="text-[11px] sm:text-xs font-semibold text-blue-200 uppercase tracking-wider">
+                        Coverage
+                      </p>
+                      <p className="text-xs sm:text-sm font-medium text-white mt-0.5 leading-snug">
+                        Dubai &bull; Abu Dhabi &bull; Sharjah &bull; All 7 Emirates
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3.5 sm:gap-4">
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/10 flex items-center justify-center shrink-0 border border-white/10 text-blue-200">
+                      <Phone className="w-4 h-4 sm:w-5 sm:h-5" />
+                    </div>
+                    <div>
+                      <p className="text-[11px] sm:text-xs font-semibold text-blue-200 uppercase tracking-wider">
                         Phone &amp; WhatsApp
                       </p>
-                      <p className="text-sm font-medium text-white mt-0.5">
+                      <p className="text-xs sm:text-sm font-medium text-white mt-0.5">
                         +971 2 600 0000 / +971 50 123 4567
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center shrink-0 border border-white/10 text-blue-200">
-                      <Mail className="w-5 h-5" />
+                  <div className="flex items-start gap-3.5 sm:gap-4">
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/10 flex items-center justify-center shrink-0 border border-white/10 text-blue-200">
+                      <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-blue-200 uppercase tracking-wider">
+                      <p className="text-[11px] sm:text-xs font-semibold text-blue-200 uppercase tracking-wider">
                         Email Advisory
                       </p>
-                      <p className="text-sm font-medium text-white mt-0.5">
+                      <p className="text-xs sm:text-sm font-medium text-white mt-0.5">
                         info@growora.com
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center shrink-0 border border-white/10 text-blue-200">
-                      <Clock className="w-5 h-5" />
+                  <div className="flex items-start gap-3.5 sm:gap-4">
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/10 flex items-center justify-center shrink-0 border border-white/10 text-blue-200">
+                      <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-blue-200 uppercase tracking-wider">
+                      <p className="text-[11px] sm:text-xs font-semibold text-blue-200 uppercase tracking-wider">
                         Business Hours
                       </p>
-                      <p className="text-sm font-medium text-white mt-0.5 leading-snug">
+                      <p className="text-xs sm:text-sm font-medium text-white mt-0.5 leading-snug">
                         Monday – Friday: 8:30 AM – 5:30 PM (GST)
                         <br />
                         <span className="text-blue-200 text-xs">Closed on Saturday &amp; Sunday</span>
@@ -243,20 +184,20 @@ export default function ContactPage() {
               </div>
 
               {/* Trust Badges Bar */}
-              <div className="relative z-10 pt-8 mt-8 border-t border-white/10 grid grid-cols-2 gap-4">
-                <div className="flex items-center gap-2.5">
-                  <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
-                  <span className="text-xs font-medium text-blue-100">100% Confidential</span>
+              <div className="relative z-10 pt-6 sm:pt-8 mt-6 sm:mt-8 border-t border-white/10 grid grid-cols-2 gap-3 sm:gap-4">
+                <div className="flex items-center gap-2 sm:gap-2.5">
+                  <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 shrink-0" />
+                  <span className="text-[11px] sm:text-xs font-medium text-blue-100">100% Confidential</span>
                 </div>
-                <div className="flex items-center gap-2.5">
-                  <Globe className="w-5 h-5 text-emerald-400 shrink-0" />
-                  <span className="text-xs font-medium text-blue-100">UAE Licensed Gateway</span>
+                <div className="flex items-center gap-2 sm:gap-2.5">
+                  <Globe className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 shrink-0" />
+                  <span className="text-[11px] sm:text-xs font-medium text-blue-100">UAE Licensed Gateway</span>
                 </div>
               </div>
             </div>
 
             {/* ── RIGHT: Consultation Form ── */}
-            <div className="lg:col-span-7 bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-100/80 flex flex-col justify-center">
+            <div className="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-8 lg:p-10 border border-slate-200 shadow-xl shadow-slate-100/80 flex flex-col justify-center">
               {isSuccess ? (
                 <div className="py-12 text-center space-y-5">
                   <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto shadow-sm">
@@ -436,31 +377,8 @@ export default function ContactPage() {
         </div>
       </main>
 
-      {/* ── FOOTER ── */}
-      <footer className="bg-white border-t border-slate-200/80 py-10 mt-auto">
-        <div className="w-full px-6 sm:px-10 lg:px-16 max-w-[1600px] mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-3">
-            <Image
-              src="/logo.png"
-              alt="Growora Logo"
-              width={140}
-              height={36}
-              className="h-8 w-auto object-contain"
-            />
-          </div>
-          <p className="text-xs text-slate-400 text-center">
-            &copy; 2026 Growora Inc. All rights reserved. UAE Business Setup &amp; Acceleration.
-          </p>
-          <div className="flex items-center gap-6 text-xs text-slate-500 font-medium">
-            <Link href="/company/login" className="hover:text-[#001254] transition-colors">
-              Company Login
-            </Link>
-            <Link href="/company/register" className="hover:text-[#001254] transition-colors">
-              Register Company
-            </Link>
-          </div>
-        </div>
-      </footer>
+      {/* ── VERTICAL FOOTER ── */}
+      <PublicFooter />
     </div>
   );
 }

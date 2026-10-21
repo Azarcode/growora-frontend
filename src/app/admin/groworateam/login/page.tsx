@@ -21,7 +21,7 @@ export default function AdminLoginPage() {
 
   useEffect(() => {
     if (!isAuthLoading && isAuthenticated && user?.role === 'ADMIN') {
-      router.replace('/dashboard');
+      router.replace('/admin');
     }
   }, [isAuthLoading, isAuthenticated, user, router]);
 

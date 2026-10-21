@@ -5,26 +5,24 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { AuthGuard } from '@/components/layout/auth-guard';
 import { Sidebar } from '@/components/layout/sidebar';
-import { useCompany } from '@/features/companies/hooks';
+import { useIndividual } from '@/features/individuals/hooks';
 import {
-  useAdminCompanyDocuments,
+  useAdminIndividualDocuments,
   useAdminUpdateDocument,
   useAdminTriggerExpiryCheck,
+  useAdminSendDocumentReminder,
 } from '@/features/documents/hooks';
 import {
   getAdminDocumentDownloadUrl,
-  CompanyDocument,
-  EmployeeDocument,
+  IndividualDocument,
 } from '@/features/documents/api';
 import {
-  Building2,
-  Users,
+  User,
   FileText,
   Download,
   Calendar,
   Mail,
   Phone,
-  MapPin,
   CheckCircle2,
   Clock,
   ArrowLeft,
@@ -43,32 +41,33 @@ interface EditModalState {
   docTitle: string;
   docDescription: string;
   docExpiryDate: string;
-  docType: 'COMPANY' | 'EMPLOYEE';
   originalFileName: string;
 }
 
-interface AdminCompanyDetailContentProps {
-  companyId: string;
+interface AdminIndividualDetailContentProps {
+  userId: string;
 }
 
-export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailContentProps) {
+export function AdminIndividualDetailContent({ userId }: AdminIndividualDetailContentProps) {
   const router = useRouter();
 
   // Data queries
-  const { data: company, isLoading: isLoadingCompany } = useCompany(companyId);
+  const { data: individual, isLoading: isLoadingIndividual } = useIndividual(userId);
   const {
-    data: docData,
+    data: docs = [],
     isLoading: isLoadingDocs,
     refetch: refetchDocs,
-  } = useAdminCompanyDocuments(companyId);
+  } = useAdminIndividualDocuments(userId);
 
   // Mutations
   const updateDocMutation = useAdminUpdateDocument();
   const triggerExpiryMutation = useAdminTriggerExpiryCheck();
+  const sendReminderMutation = useAdminSendDocumentReminder();
 
   // Local state
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
-  const [filterTab, setFilterTab] = useState<'ALL' | 'COMPANY' | 'EMPLOYEE' | 'EXPIRING'>('ALL');
+  const [sendingReminderId, setSendingReminderId] = useState<string | null>(null);
+  const [filterTab, setFilterTab] = useState<'ALL' | 'EXPIRING'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [toastMessage, setToastMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(
     null,
@@ -81,7 +80,6 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
     docTitle: '',
     docDescription: '',
     docExpiryDate: '',
-    docType: 'COMPANY',
     originalFileName: '',
   });
 
@@ -89,60 +87,6 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
     setToastMessage({ text, type });
     setTimeout(() => setToastMessage(null), 5000);
   };
-
-  const companyDocs = (docData?.companyDocuments || []) as CompanyDocument[];
-  const employeeDocs = (docData?.employeeDocuments || []) as EmployeeDocument[];
-
-  // Compute unified document list
-  const allDocs = useMemo(() => {
-    const list: Array<{
-      id: string;
-      name: string;
-      fileName: string;
-      fileSize: number;
-      mimeType: string;
-      description?: string | null;
-      expiryDate?: string | null;
-      expiryReminderSent?: boolean;
-      createdAt: string;
-      type: 'COMPANY' | 'EMPLOYEE';
-      employeeName?: string;
-    }> = [];
-
-    companyDocs.forEach((doc) => {
-      list.push({
-        id: doc.id,
-        name: doc.name || doc.title || 'Untitled Document',
-        fileName: doc.fileName || doc.filename || 'document',
-        fileSize: doc.fileSize,
-        mimeType: doc.mimeType,
-        description: doc.description,
-        expiryDate: doc.expiryDate,
-        expiryReminderSent: doc.expiryReminderSent,
-        createdAt: doc.createdAt,
-        type: 'COMPANY',
-      });
-    });
-
-    employeeDocs.forEach((doc) => {
-      const empName = doc.Employee?.name || doc.employee?.name || 'Staff Member';
-      list.push({
-        id: doc.id,
-        name: doc.name || doc.title || 'Untitled Document',
-        fileName: doc.fileName || doc.filename || 'document',
-        fileSize: doc.fileSize,
-        mimeType: doc.mimeType,
-        description: doc.description,
-        expiryDate: doc.expiryDate,
-        expiryReminderSent: doc.expiryReminderSent,
-        createdAt: doc.createdAt,
-        type: 'EMPLOYEE',
-        employeeName: empName,
-      });
-    });
-
-    return list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  }, [companyDocs, employeeDocs]);
 
   // Statistics
   const now = new Date();
@@ -154,7 +98,7 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
     let active = 0;
     let noExpiry = 0;
 
-    allDocs.forEach((doc) => {
+    docs.forEach((doc) => {
       if (!doc.expiryDate) {
         noExpiry++;
         return;
@@ -169,44 +113,39 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
       }
     });
 
-    return { total: allDocs.length, expired, expiringSoon, active, noExpiry };
-  }, [allDocs]);
+    return { total: docs.length, expired, expiringSoon, active, noExpiry };
+  }, [docs]);
 
   // Filtered documents
   const filteredDocs = useMemo(() => {
-    return allDocs.filter((doc) => {
-      // Tab filter
-      if (filterTab === 'COMPANY' && doc.type !== 'COMPANY') return false;
-      if (filterTab === 'EMPLOYEE' && doc.type !== 'EMPLOYEE') return false;
+    return docs.filter((doc) => {
       if (filterTab === 'EXPIRING') {
         if (!doc.expiryDate) return false;
         const exp = new Date(doc.expiryDate);
         if (exp > thirtyDaysLater) return false;
       }
 
-      // Search query
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase();
-        const matchesName = doc.name.toLowerCase().includes(query);
-        const matchesFileName = doc.fileName.toLowerCase().includes(query);
-        const matchesDesc = doc.description?.toLowerCase().includes(query) ?? false;
-        const matchesEmp = doc.employeeName?.toLowerCase().includes(query) ?? false;
-        return matchesName || matchesFileName || matchesDesc || matchesEmp;
+        const docName = doc.name || doc.title || '';
+        const docFile = doc.fileName || doc.filename || '';
+        const docDesc = doc.description || '';
+        return (
+          docName.toLowerCase().includes(query) ||
+          docFile.toLowerCase().includes(query) ||
+          docDesc.toLowerCase().includes(query)
+        );
       }
 
       return true;
     });
-  }, [allDocs, filterTab, searchQuery]);
+  }, [docs, filterTab, searchQuery]);
 
   // Download document handler
-  const handleDownload = async (
-    id: string,
-    type: 'COMPANY' | 'EMPLOYEE',
-    fileName: string,
-  ) => {
+  const handleDownload = async (id: string, fileName: string) => {
     setDownloadingId(id);
     try {
-      const res = await getAdminDocumentDownloadUrl(id, type);
+      const res = await getAdminDocumentDownloadUrl(id, 'INDIVIDUAL');
       const link = document.createElement('a');
       link.href = res.downloadUrl;
       link.target = '_blank';
@@ -215,21 +154,39 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
       link.click();
       document.body.removeChild(link);
     } catch {
-      showToast('Failed to retrieve document secure download link', 'error');
+      showToast('Failed to retrieve secure download link', 'error');
     } finally {
       setDownloadingId(null);
     }
   };
 
+  // Send single document reminder
+  const handleSendReminder = async (docId: string, docName: string, expiryDate?: string | null) => {
+    if (!expiryDate) {
+      showToast('Document does not have an expiry date set', 'error');
+      return;
+    }
+    setSendingReminderId(docId);
+    try {
+      const res = await sendReminderMutation.mutateAsync({
+        id: docId,
+        type: 'INDIVIDUAL',
+      });
+      showToast(`Expiry reminder email sent successfully to ${res.recipient}!`);
+      refetchDocs();
+    } catch (err: any) {
+      const errMsg =
+        err?.response?.data?.message ||
+        err?.message ||
+        'Failed to send expiry reminder email';
+      showToast(errMsg, 'error');
+    } finally {
+      setSendingReminderId(null);
+    }
+  };
+
   // Open Edit Modal
-  const handleOpenEdit = (doc: {
-    id: string;
-    name: string;
-    description?: string | null;
-    expiryDate?: string | null;
-    type: 'COMPANY' | 'EMPLOYEE';
-    fileName: string;
-  }) => {
+  const handleOpenEdit = (doc: IndividualDocument) => {
     const formattedExpiry = doc.expiryDate
       ? new Date(doc.expiryDate).toISOString().split('T')[0]
       : '';
@@ -237,15 +194,14 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
     setEditModal({
       isOpen: true,
       docId: doc.id,
-      docTitle: doc.name,
+      docTitle: doc.name || doc.title || '',
       docDescription: doc.description || '',
       docExpiryDate: formattedExpiry,
-      docType: doc.type,
-      originalFileName: doc.fileName,
+      originalFileName: doc.fileName || doc.filename || '',
     });
   };
 
-  // Submit Edit Modal
+  // Save Metadata
   const handleSaveMetadata = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editModal.docTitle.trim()) {
@@ -257,7 +213,7 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
       await updateDocMutation.mutateAsync({
         id: editModal.docId,
         data: {
-          type: editModal.docType,
+          type: 'INDIVIDUAL',
           title: editModal.docTitle.trim(),
           description: editModal.docDescription.trim() || undefined,
           expiryDate: editModal.docExpiryDate ? editModal.docExpiryDate : null,
@@ -298,7 +254,6 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
       return {
         label: 'No Expiry Set',
         color: 'bg-slate-100 text-slate-600 border-slate-200',
-        badge: null,
       };
     }
     const exp = new Date(expiryDate);
@@ -308,20 +263,17 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
       return {
         label: `Expired (${Math.abs(diffDays)}d ago)`,
         color: 'bg-red-50 text-red-700 border-red-200 font-semibold',
-        badge: 'expired',
       };
     }
     if (diffDays <= 30) {
       return {
         label: `Expiring in ${diffDays} day${diffDays === 1 ? '' : 's'}`,
         color: 'bg-amber-50 text-amber-800 border-amber-300 font-semibold animate-pulse',
-        badge: 'expiring',
       };
     }
     return {
       label: `Expires on ${exp.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}`,
       color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-      badge: 'active',
     };
   };
 
@@ -336,25 +288,25 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <Link
-                  href="/companies"
+                  href="/admin/individual"
                   className="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-[#001254] transition shadow-2xs"
-                  title="Back to Companies"
+                  title="Back to Profiles / Individuals"
                 >
                   <ArrowLeft className="w-5 h-5" />
                 </Link>
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                      Company Profile & Document Vault
+                      Personal Profile & Document Vault
                     </span>
                     <span className="text-slate-300">•</span>
                     <span className="text-xs font-mono text-[#001254] bg-blue-50 px-2 py-0.5 rounded-md">
-                      ID: {companyId.slice(0, 8)}...
+                      ID: {userId.slice(0, 8)}...
                     </span>
                   </div>
                   <h1 className="text-2xl sm:text-3xl font-extrabold text-[#001254] tracking-tight flex items-center gap-3 mt-1">
-                    {company?.name || 'Company Details'}
-                    {company?.isVerified ? (
+                    {individual?.name || 'Personal Details'}
+                    {individual?.isVerified ? (
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         <CheckCircle2 className="w-3.5 h-3.5" /> Verified
                       </span>
@@ -403,79 +355,74 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
               </div>
             )}
 
-            {/* Company Info Card */}
-            {isLoadingCompany ? (
+            {/* Individual Profile Overview Card */}
+            {isLoadingIndividual ? (
               <div className="bg-white rounded-3xl p-8 border border-slate-200/80 flex items-center justify-center">
                 <Loader2 className="w-7 h-7 text-[#001254] animate-spin" />
               </div>
-            ) : company ? (
+            ) : individual ? (
               <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 sm:p-8">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                  {/* Email */}
+                  {/* Full Name & Role */}
                   <div className="flex items-start gap-3.5">
                     <div className="w-10 h-10 rounded-2xl bg-blue-50 text-[#001254] flex items-center justify-center shrink-0">
+                      <User className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                        Full Name & Role
+                      </p>
+                      <p className="font-semibold text-slate-900 text-sm mt-0.5">{individual.name}</p>
+                      <p className="text-xs text-slate-400 mt-0.5">Role: {individual.role}</p>
+                    </div>
+                  </div>
+
+                  {/* Registered Email */}
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
                       <Mail className="w-5 h-5" />
                     </div>
                     <div className="overflow-hidden">
                       <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                        Official Registered Email
+                        Registered Email
                       </p>
                       <p className="font-semibold text-slate-900 text-sm truncate mt-0.5">
-                        {company.email}
+                        {individual.email}
                       </p>
                       <p className="text-[11px] text-slate-400 mt-0.5">
-                        Receives 1-month automated Nodemailer alerts
+                        Receives 1-month automated email compliance alerts
                       </p>
                     </div>
                   </div>
 
                   {/* Phone */}
                   <div className="flex items-start gap-3.5">
-                    <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-2xl bg-purple-50 text-purple-700 flex items-center justify-center shrink-0">
                       <Phone className="w-5 h-5" />
                     </div>
                     <div>
                       <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                        Contact Phone
+                        Phone Number
                       </p>
                       <p className="font-semibold text-slate-900 text-sm mt-0.5">
-                        {company.phone || 'Not provided'}
+                        {individual.phone || 'Not provided'}
                       </p>
                     </div>
                   </div>
 
-                  {/* Emirate & Office */}
+                  {/* Registration Date */}
                   <div className="flex items-start gap-3.5">
                     <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
-                      <MapPin className="w-5 h-5" />
+                      <Calendar className="w-5 h-5" />
                     </div>
                     <div>
                       <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                        Emirate & Location
+                        Member Since
                       </p>
                       <p className="font-semibold text-slate-900 text-sm mt-0.5">
-                        {company.emirate || 'United Arab Emirates'}
-                      </p>
-                      <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">
-                        {company.address || 'Address not registered'}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Staff & Registration */}
-                  <div className="flex items-start gap-3.5">
-                    <div className="w-10 h-10 rounded-2xl bg-purple-50 text-purple-700 flex items-center justify-center shrink-0">
-                      <Users className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                        Registered Team
-                      </p>
-                      <p className="font-semibold text-slate-900 text-sm mt-0.5">
-                        {company.totalEmployees ?? (company._count?.employees || 0)} Employees
-                      </p>
-                      <p className="text-xs text-slate-400 mt-0.5">
-                        Member since {new Date(company.createdAt).toLocaleDateString()}
+                        {new Date(individual.createdAt).toLocaleDateString(undefined, {
+                          dateStyle: 'medium',
+                        })}
                       </p>
                     </div>
                   </div>
@@ -490,7 +437,7 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
                   Total Vault Files
                 </p>
                 <p className="text-2xl font-black text-[#001254] mt-1">{stats.total}</p>
-                <p className="text-xs text-slate-400 mt-1">Corporate + Staff docs</p>
+                <p className="text-xs text-slate-400 mt-1">Uploaded documents</p>
               </div>
 
               <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
@@ -518,7 +465,7 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
               </div>
             </div>
 
-            {/* Expiring Soon Notice Banner if any */}
+            {/* Expiring Soon Banner */}
             {stats.expiringSoon > 0 && (
               <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
@@ -532,7 +479,7 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
                     </h4>
                     <p className="text-xs text-amber-700 mt-0.5">
                       Growora automatically dispatches a detailed notification email to{' '}
-                      <strong>{company?.email}</strong> one month prior to expiry via Nodemailer.
+                      <strong>{individual?.email}</strong> one month prior to expiry.
                     </p>
                   </div>
                 </div>
@@ -546,14 +493,14 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
             )}
 
             {/* Document Showcase Header & Controls */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs border-slate-200/80 overflow-hidden">
+            <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
               <div className="p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                   <h3 className="text-lg font-bold text-[#001254]">
-                    Comprehensive Document Showcase
+                    Document Vault Showcase
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Inspect each document, configure official expiry dates, and add compliance descriptions.
+                    Inspect uploaded personal records, set official expiry dates, and configure descriptions.
                   </p>
                 </div>
 
@@ -568,27 +515,7 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
-                      All ({allDocs.length})
-                    </button>
-                    <button
-                      onClick={() => setFilterTab('COMPANY')}
-                      className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
-                        filterTab === 'COMPANY'
-                          ? 'bg-white text-[#001254] shadow-2xs font-bold'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
-                      Company ({companyDocs.length})
-                    </button>
-                    <button
-                      onClick={() => setFilterTab('EMPLOYEE')}
-                      className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
-                        filterTab === 'EMPLOYEE'
-                          ? 'bg-white text-[#001254] shadow-2xs font-bold'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
-                      Staff ({employeeDocs.length})
+                      All Files ({docs.length})
                     </button>
                     <button
                       onClick={() => setFilterTab('EXPIRING')}
@@ -633,6 +560,8 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {filteredDocs.map((doc) => {
                       const expStatus = getExpiryStatus(doc.expiryDate);
+                      const title = doc.name || doc.title || 'Personal Document';
+                      const fileName = doc.fileName || doc.filename || 'document';
 
                       return (
                         <div
@@ -643,38 +572,15 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
                           <div className="space-y-3">
                             <div className="flex items-start justify-between gap-3">
                               <div className="flex items-center gap-3">
-                                <div
-                                  className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold shrink-0 ${
-                                    doc.type === 'COMPANY'
-                                      ? 'bg-blue-50 text-[#001254]'
-                                      : 'bg-emerald-50 text-emerald-700'
-                                  }`}
-                                >
-                                  {doc.type === 'COMPANY' ? (
-                                    <Building2 className="w-5 h-5" />
-                                  ) : (
-                                    <Users className="w-5 h-5" />
-                                  )}
+                                <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#001254] flex items-center justify-center font-bold shrink-0">
+                                  <FileText className="w-5 h-5" />
                                 </div>
                                 <div>
-                                  <div className="flex items-center gap-2">
-                                    <span
-                                      className={`px-2 py-0.5 text-[10px] font-bold rounded-md uppercase tracking-wider ${
-                                        doc.type === 'COMPANY'
-                                          ? 'bg-blue-50 text-[#001254] border border-blue-100'
-                                          : 'bg-emerald-50 text-emerald-800 border border-emerald-100'
-                                      }`}
-                                    >
-                                      {doc.type === 'COMPANY' ? 'Corporate Record' : 'Staff Document'}
-                                    </span>
-                                    {doc.employeeName && (
-                                      <span className="text-xs font-semibold text-slate-700 truncate max-w-[150px]">
-                                        • {doc.employeeName}
-                                      </span>
-                                    )}
-                                  </div>
+                                  <span className="px-2 py-0.5 text-[10px] font-bold rounded-md uppercase tracking-wider bg-blue-50 text-[#001254] border border-blue-100">
+                                    Personal Record
+                                  </span>
                                   <h4 className="font-bold text-slate-900 text-sm mt-1 truncate max-w-xs">
-                                    {doc.name}
+                                    {title}
                                   </h4>
                                 </div>
                               </div>
@@ -704,7 +610,7 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
                             {/* File Meta */}
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
                               <span className="truncate max-w-[160px] font-mono text-slate-600">
-                                {doc.fileName}
+                                {fileName}
                               </span>
                               <span>•</span>
                               <span>{formatFileSize(doc.fileSize)}</span>
@@ -722,7 +628,7 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
                           </div>
 
                           {/* Card Actions */}
-                          <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                          <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                             <button
                               onClick={() => handleOpenEdit(doc)}
                               className="px-3 py-1.5 rounded-xl border border-slate-200 hover:border-slate-300 text-slate-700 hover:text-[#001254] text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer"
@@ -731,18 +637,34 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
                               <span>Edit Details & Expiry</span>
                             </button>
 
-                            <button
-                              onClick={() => handleDownload(doc.id, doc.type, doc.fileName)}
-                              disabled={downloadingId === doc.id}
-                              className="px-3.5 py-1.5 bg-[#001254] hover:bg-[#001254]/90 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
-                            >
-                              {downloadingId === doc.id ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                              ) : (
-                                <Download className="w-3.5 h-3.5" />
-                              )}
-                              <span>View / Download</span>
-                            </button>
+                            <div className="flex items-center gap-2">
+                              <button
+                                onClick={() => handleSendReminder(doc.id, doc.name || doc.title, doc.expiryDate)}
+                                disabled={sendingReminderId === doc.id || !doc.expiryDate}
+                                className="px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                title={doc.expiryDate ? 'Send Expiry Notice Email to User' : 'Set Expiry Date First'}
+                              >
+                                {sendingReminderId === doc.id ? (
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-700" />
+                                ) : (
+                                  <Send className="w-3.5 h-3.5 text-amber-700" />
+                                )}
+                                <span>Send Mail</span>
+                              </button>
+
+                              <button
+                                onClick={() => handleDownload(doc.id, fileName)}
+                                disabled={downloadingId === doc.id}
+                                className="px-3.5 py-1.5 bg-[#001254] hover:bg-[#001254]/90 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+                              >
+                                {downloadingId === doc.id ? (
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                  <Download className="w-3.5 h-3.5" />
+                                )}
+                                <span>View / Download</span>
+                              </button>
+                            </div>
                           </div>
                         </div>
                       );
@@ -751,49 +673,6 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
                 )}
               </div>
             </div>
-
-            {/* Employee Directory Section */}
-            {company?.employees && company.employees.length > 0 && (
-              <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-base font-bold text-[#001254]">
-                      Registered Staff Directory ({company.employees.length})
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      Employees registered under this company and their uploaded documents.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="divide-y divide-slate-100 border border-slate-100 rounded-2xl overflow-hidden">
-                  {company.employees.map((emp) => (
-                    <div
-                      key={emp.id}
-                      className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/60"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center font-bold text-xs shrink-0">
-                          {emp.name.slice(0, 2).toUpperCase()}
-                        </div>
-                        <div>
-                          <p className="text-sm font-bold text-slate-900">{emp.name}</p>
-                          <p className="text-xs text-slate-400">
-                            {emp.position || 'Employee'} • {emp.email || 'No email'} • {emp.phone || 'No phone'}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-3">
-                        <span className="text-xs text-slate-500 font-medium bg-slate-100 px-2.5 py-1 rounded-lg">
-                          {emp._count?.documents || 0} Documents
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         </main>
       </div>
@@ -834,7 +713,7 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
                   onChange={(e) =>
                     setEditModal((prev) => ({ ...prev, docTitle: e.target.value }))
                   }
-                  placeholder="e.g. Trade License 2026, Establishment Card"
+                  placeholder="e.g. Emirates ID, Passport, Residence Visa"
                   className="w-full px-3.5 py-2.5 bg-white text-slate-900 rounded-xl text-sm border border-slate-200 focus:border-[#001254] focus:outline-none"
                 />
               </div>
@@ -867,13 +746,13 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
                 </div>
               </div>
 
-              {/* Nodemailer reminder helper */}
+              {/* Automated reminder helper */}
               <div className="p-3 rounded-xl bg-blue-50/80 border border-blue-100 flex items-start gap-2.5 text-xs text-blue-900">
                 <BellRing className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
                   <strong>Automated Reminder:</strong> Exactly 1 month prior to this expiry date, Growora
-                  will dispatch an automated email notification via Nodemailer to{' '}
-                  <strong>{company?.email}</strong> informing them that &quot;{editModal.docTitle || 'this document'}&quot; is scheduled to expire.
+                  will dispatch an automated email notification to{' '}
+                  <strong>{individual?.email}</strong> informing them that &quot;{editModal.docTitle || 'this document'}&quot; is scheduled to expire.
                 </p>
               </div>
 
@@ -887,7 +766,7 @@ export function AdminCompanyDetailContent({ companyId }: AdminCompanyDetailConte
                   onChange={(e) =>
                     setEditModal((prev) => ({ ...prev, docDescription: e.target.value }))
                   }
-                  placeholder="Add administrative notes, registration number, or verification instructions..."
+                  placeholder="Add administrative notes, document registration number, or verification instructions..."
                   className="w-full px-3.5 py-2.5 bg-white text-slate-900 rounded-xl text-sm border border-slate-200 focus:border-[#001254] focus:outline-none resize-none"
                 />
               </div>

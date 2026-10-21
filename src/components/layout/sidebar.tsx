@@ -16,9 +16,9 @@ import {
   LogOut,
   Menu,
   X,
-  Lock,
 } from 'lucide-react';
 import { useState } from 'react';
+import { AdminNotificationsPopover } from './admin-notifications-popover';
 
 interface NavLinksContentProps {
   pathname: string;
@@ -30,54 +30,51 @@ function NavLinksContent({ pathname, onNavigate, onLogout }: NavLinksContentProp
   const navItems = [
     {
       label: 'Dashboard',
-      href: '/dashboard',
+      href: '/admin',
       icon: LayoutDashboard,
-      active: pathname === '/dashboard',
+      active: pathname === '/admin' || pathname === '/admin/',
     },
     {
       label: 'Quick Enquiries',
-      href: '/enquiries',
+      href: '/admin/enquiries',
       icon: MessageSquareText,
-      active: pathname === '/enquiries' || pathname.startsWith('/enquiries/'),
-      locked: true,
+      active: pathname === '/admin/enquiries' || pathname.startsWith('/admin/enquiries/'),
     },
     {
       label: 'Personal',
-      href: '/individuals',
+      href: '/admin/individual',
       icon: Users,
-      active: pathname === '/individuals' || pathname.startsWith('/individuals/'),
-      locked: true,
+      active: pathname === '/admin/individual' || pathname.startsWith('/admin/individual/'),
     },
     {
       label: 'Companies',
-      href: '/companies',
+      href: '/admin/company',
       icon: Building2,
-      active: pathname === '/companies' || pathname.startsWith('/companies/'),
-      locked: true,
+      active: pathname === '/admin/company' || pathname.startsWith('/admin/company/'),
     },
     {
       label: 'Services',
-      href: '/services',
+      href: '/admin/services',
       icon: Briefcase,
-      active: pathname === '/services' || pathname.startsWith('/services/'),
+      active: pathname === '/admin/services' || pathname.startsWith('/admin/services/'),
     },
     {
       label: 'News',
-      href: '/news',
+      href: '/admin/news',
       icon: Newspaper,
-      active: pathname === '/news' || pathname.startsWith('/news/'),
+      active: pathname === '/admin/news' || pathname.startsWith('/admin/news/'),
     },
     {
       label: 'Blogs',
-      href: '/blogs',
+      href: '/admin/blogs',
       icon: BookOpen,
-      active: pathname === '/blogs' || pathname.startsWith('/blogs/'),
+      active: pathname === '/admin/blogs' || pathname.startsWith('/admin/blogs/'),
     },
     {
       label: 'Settings',
-      href: '/settings',
+      href: '/admin/settings',
       icon: Settings,
-      active: pathname === '/settings' || pathname.startsWith('/settings/'),
+      active: pathname === '/admin/settings' || pathname.startsWith('/admin/settings/'),
     },
   ];
 
@@ -87,38 +84,10 @@ function NavLinksContent({ pathname, onNavigate, onLogout }: NavLinksContentProp
         {navItems.map((item) => {
           const Icon = item.icon;
           const commonClassName = `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
-            item.locked
-              ? 'opacity-60 cursor-not-allowed bg-slate-100/60 text-slate-400'
-              : item.active
+            item.active
               ? 'bg-[#001254] text-white shadow-sm shadow-[#001254]/20 font-semibold'
               : 'text-slate-600 hover:text-[#001254] hover:bg-blue-50/50'
           }`;
-
-          const content = (
-            <>
-              <div className="flex items-center gap-3">
-                <Icon
-                  className={`w-4 h-4 shrink-0 ${
-                    item.locked
-                      ? 'text-slate-400'
-                      : item.active
-                      ? 'text-white'
-                      : 'text-slate-500'
-                  }`}
-                />
-                <span>{item.label}</span>
-              </div>
-              {item.locked && <Lock className="w-3.5 h-3.5 shrink-0 text-slate-400" />}
-            </>
-          );
-
-          if (item.locked) {
-            return (
-              <div key={item.label} className={commonClassName}>
-                {content}
-              </div>
-            );
-          }
 
           return (
             <Link
@@ -127,7 +96,14 @@ function NavLinksContent({ pathname, onNavigate, onLogout }: NavLinksContentProp
               onClick={onNavigate}
               className={commonClassName}
             >
-              {content}
+              <div className="flex items-center gap-3">
+                <Icon
+                  className={`w-4 h-4 shrink-0 ${
+                    item.active ? 'text-white' : 'text-slate-500'
+                  }`}
+                />
+                <span>{item.label}</span>
+              </div>
             </Link>
           );
         })}
@@ -158,7 +134,7 @@ export function Sidebar() {
     <>
       {/* Mobile Top Bar */}
       <div className="md:hidden flex items-center justify-between px-4 py-3 bg-white border-b border-slate-200/80 sticky top-0 z-40 shadow-xs">
-        <Link href="/dashboard" className="flex items-center">
+        <Link href="/admin" className="flex items-center">
           <Image
             src="/logo.png"
             alt="Growora Logo"
@@ -167,13 +143,16 @@ export function Sidebar() {
             className="h-8 w-auto object-contain"
           />
         </Link>
-        <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="p-2 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 cursor-pointer"
-          aria-label="Toggle Navigation"
-        >
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5 text-[#001254]" />}
-        </button>
+        <div className="flex items-center gap-1.5">
+          <AdminNotificationsPopover />
+          <button
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="p-2 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 cursor-pointer"
+            aria-label="Toggle Navigation"
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5 text-[#001254]" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Overlay & Drawer */}
@@ -187,7 +166,7 @@ export function Sidebar() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-6 border-b border-slate-100 mb-6">
-              <Link href="/dashboard" onClick={() => setMobileOpen(false)}>
+              <Link href="/admin" onClick={() => setMobileOpen(false)}>
                 <Image
                   src="/logo.png"
                   alt="Growora Logo"
@@ -212,10 +191,17 @@ export function Sidebar() {
         </div>
       )}
 
+      {/* Desktop Top-Right Notifications Bar */}
+      <div className="hidden md:flex fixed top-4 right-6 lg:right-8 z-40 items-center">
+        <div className="bg-white/95 backdrop-blur-md p-1 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all flex items-center">
+          <AdminNotificationsPopover />
+        </div>
+      </div>
+
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex flex-col w-64 bg-white border-r border-slate-200/80 min-h-screen p-6 shrink-0 sticky top-0 h-screen">
         <div className="pb-6 mb-6 border-b border-slate-100">
-          <Link href="/dashboard" className="block">
+          <Link href="/admin" className="block">
             <Image
               src="/logo.png"
               alt="Growora Logo"

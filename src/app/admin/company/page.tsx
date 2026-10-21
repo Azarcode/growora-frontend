@@ -11,7 +11,7 @@ import {
 } from '@/features/companies/hooks';
 import { Company } from '@/features/companies/api';
 import { updateCompanySchema, VALID_EMIRATES } from '@/features/companies/schemas';
-import { useAdminCompanyDocuments } from '@/features/documents/hooks';
+import { useAdminCompanyDocuments, useAdminSendDocumentReminder } from '@/features/documents/hooks';
 import { getAdminDocumentDownloadUrl, CompanyDocument, EmployeeDocument } from '@/features/documents/api';
 import { ApiError } from '@/lib/api';
 import {
@@ -33,6 +33,7 @@ import {
   Users,
   FileText,
   Download,
+  Send,
 } from 'lucide-react';
 
 // ----------------- COMPANY DOCUMENTS MODAL -----------------
@@ -44,7 +45,10 @@ function CompanyDocumentsModal({
   onClose: () => void;
 }) {
   const { data, isLoading } = useAdminCompanyDocuments(company.id);
+  const sendReminderMutation = useAdminSendDocumentReminder();
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [sendingReminderId, setSendingReminderId] = useState<string | null>(null);
+  const [modalFeedback, setModalFeedback] = useState<string | null>(null);
 
   const companyDocs = data?.companyDocuments || [];
   const employeeDocs = data?.employeeDocuments || [];
@@ -64,6 +68,35 @@ function CompanyDocumentsModal({
       alert('Failed to get download URL');
     } finally {
       setDownloadingId(null);
+    }
+  };
+
+  const handleSendReminder = async (
+    id: string,
+    type: 'COMPANY' | 'EMPLOYEE',
+    expiryDate?: string | Date | null,
+  ) => {
+    if (!expiryDate) {
+      alert('This document does not have an expiration date set.');
+      return;
+    }
+    setSendingReminderId(id);
+    setModalFeedback(null);
+    try {
+      const res = await sendReminderMutation.mutateAsync({
+        id,
+        type,
+      });
+      setModalFeedback(`Compliance reminder email sent to ${res.recipient}!`);
+      setTimeout(() => setModalFeedback(null), 4000);
+    } catch (err: any) {
+      const errMsg =
+        err?.response?.data?.message ||
+        err?.message ||
+        (err instanceof ApiError ? err.message : 'Failed to send expiry reminder email.');
+      alert(errMsg);
+    } finally {
+      setSendingReminderId(null);
     }
   };
 
@@ -87,7 +120,7 @@ function CompanyDocumentsModal({
               <h2 className="text-base font-bold text-slate-900">
                 {company.name} — Document Vault
               </h2>
-              <p className="text-xs text-slate-500">Corporate & EmployeeDocuments in R2</p>
+              <p className="text-xs text-slate-500">Corporate & Staff Documents</p>
             </div>
           </div>
           <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
@@ -96,6 +129,13 @@ function CompanyDocumentsModal({
         </div>
 
         <div className="p-6 overflow-y-auto space-y-6">
+          {modalFeedback && (
+            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 font-semibold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <span>{modalFeedback}</span>
+            </div>
+          )}
+
           {isLoading ? (
             <div className="py-12 flex flex-col items-center justify-center">
               <Loader2 className="w-7 h-7 text-[#001254] animate-spin mb-2" />
@@ -127,21 +167,45 @@ function CompanyDocumentsModal({
                             </span>
                             <span>•</span>
                             <span>{formatFileSize(doc.fileSize)}</span>
+                            {doc.expiryDate && (
+                              <>
+                                <span>•</span>
+                                <span className="font-semibold text-amber-700">
+                                  Exp: {new Date(doc.expiryDate).toLocaleDateString(undefined, { dateStyle: 'short' })}
+                                </span>
+                              </>
+                            )}
                           </div>
                         </div>
 
-                        <button
-                          onClick={() => handleDownload(doc.id, 'COMPANY', doc.filename)}
-                          disabled={downloadingId === doc.id}
-                          className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#001254] rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                        >
-                          {downloadingId === doc.id ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          ) : (
-                            <Download className="w-3.5 h-3.5" />
-                          )}
-                          <span>Download</span>
-                        </button>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            onClick={() => handleSendReminder(doc.id, 'COMPANY', doc.expiryDate)}
+                            disabled={sendingReminderId === doc.id || !doc.expiryDate}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/80 rounded-lg text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                            title={doc.expiryDate ? 'Send Expiry Notice Email to Company' : 'No Expiry Date Set'}
+                          >
+                            {sendingReminderId === doc.id ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-700" />
+                            ) : (
+                              <Send className="w-3.5 h-3.5 text-amber-700" />
+                            )}
+                            <span>Send Mail</span>
+                          </button>
+
+                          <button
+                            onClick={() => handleDownload(doc.id, 'COMPANY', doc.filename)}
+                            disabled={downloadingId === doc.id}
+                            className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#001254] rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                          >
+                            {downloadingId === doc.id ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Download className="w-3.5 h-3.5" />
+                            )}
+                            <span>Download</span>
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -152,11 +216,11 @@ function CompanyDocumentsModal({
               <div className="space-y-3 pt-2">
                 <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
                   <Users className="w-4 h-4 text-emerald-600" />
-                  EmployeeDocument Records ({employeeDocs.length})
+                  Staff Document Records ({employeeDocs.length})
                 </h3>
 
                 {employeeDocs.length === 0 ? (
-                  <p className="text-xs text-slate-400 italic">No Employeedocuments uploaded.</p>
+                  <p className="text-xs text-slate-400 italic">No staff documents uploaded.</p>
                 ) : (
                   <div className="divide-y divide-slate-100 border border-slate-100 rounded-2xl overflow-hidden">
                     {employeeDocs.map((doc) => (
@@ -179,21 +243,45 @@ function CompanyDocumentsModal({
                             </span>
                             <span>•</span>
                             <span>{formatFileSize(doc.fileSize)}</span>
+                            {doc.expiryDate && (
+                              <>
+                                <span>•</span>
+                                <span className="font-semibold text-amber-700">
+                                  Exp: {new Date(doc.expiryDate).toLocaleDateString(undefined, { dateStyle: 'short' })}
+                                </span>
+                              </>
+                            )}
                           </div>
                         </div>
 
-                        <button
-                          onClick={() => handleDownload(doc.id, 'EMPLOYEE', doc.filename)}
-                          disabled={downloadingId === doc.id}
-                          className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#001254] rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                        >
-                          {downloadingId === doc.id ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          ) : (
-                            <Download className="w-3.5 h-3.5" />
-                          )}
-                          <span>Download</span>
-                        </button>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            onClick={() => handleSendReminder(doc.id, 'EMPLOYEE', doc.expiryDate)}
+                            disabled={sendingReminderId === doc.id || !doc.expiryDate}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/80 rounded-lg text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                            title={doc.expiryDate ? 'Send Expiry Notice Email to Company' : 'No Expiry Date Set'}
+                          >
+                            {sendingReminderId === doc.id ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-700" />
+                            ) : (
+                              <Send className="w-3.5 h-3.5 text-amber-700" />
+                            )}
+                            <span>Send Mail</span>
+                          </button>
+
+                          <button
+                            onClick={() => handleDownload(doc.id, 'EMPLOYEE', doc.filename)}
+                            disabled={downloadingId === doc.id}
+                            className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#001254] rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                          >
+                            {downloadingId === doc.id ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Download className="w-3.5 h-3.5" />
+                            )}
+                            <span>Download</span>
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -737,7 +825,7 @@ export default function CompaniesPage() {
                                 </div>
                                 <div className="overflow-hidden">
                                   <Link
-                                    href={`/companies/${comp.id}`}
+                                    href={`/admin/company/${comp.id}`}
                                     className="font-bold text-slate-900 hover:text-[#001254] hover:underline truncate block"
                                   >
                                     {comp.name}
@@ -790,7 +878,7 @@ export default function CompaniesPage() {
                               </button>
                               {/* Docs button */}
                               <Link
-                                href={`/companies/${comp.id}`}
+                                href={`/admin/company/${comp.id}`}
                                 className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-[#001254] rounded-lg text-xs font-semibold cursor-pointer transition-colors"
                               >
                                 <FileText className="w-3 h-3" />
@@ -804,7 +892,7 @@ export default function CompaniesPage() {
                             </td>
                             <td className="py-4 px-6 text-right space-x-1">
                               <Link
-                                href={`/companies/${comp.id}`}
+                                href={`/admin/company/${comp.id}`}
                                 title="View Detailed Page"
                                 className="p-2 text-slate-500 hover:text-[#001254] hover:bg-slate-100 rounded-lg inline-flex items-center cursor-pointer"
                               >

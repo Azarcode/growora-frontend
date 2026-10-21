@@ -118,7 +118,7 @@ export default function LandingPage() {
     }));
 
   return (
-    <div className="min-h-screen bg-white text-slate-800 font-poppins selection:bg-[#001254] selection:text-white overflow-x-hidden flex flex-col">
+    <div className="min-h-screen bg-white text-slate-800 font-sans selection:bg-[#001254] selection:text-white overflow-x-hidden flex flex-col">
       {/* ── RESPONSIVE PUBLIC HEADER (Includes announcement bar + mobile menu) ── */}
       <PublicHeader activeRoute="home" />
 
@@ -136,11 +136,12 @@ export default function LandingPage() {
                 <span>Trusted UAE Business Advisory</span>
               </div>
 
-              <h1 className="text-[2rem] sm:text-4xl md:text-5xl lg:text-[3.25rem] xl:text-[3.75rem] font-extrabold text-slate-900 tracking-tight leading-[1.15] sm:leading-[1.12] lg:leading-[1.08]">
-                Business Setup Across the <span className="text-[#001254]">UAE</span>
+              <h1 className="text-[2rem] sm:text-4xl md:text-5xl lg:text-[3.25rem] xl:text-[3.6rem] font-bold text-slate-900 tracking-tight leading-[1.15] sm:leading-[1.12]">
+                Business Setup in <br className="hidden sm:inline" />
+                Abu Dhabi & UAE
               </h1>
 
-              <h2 className="text-base sm:text-lg md:text-xl lg:text-2xl xl:text-[1.65rem] font-bold text-slate-700 lg:text-slate-800 tracking-tight mt-3 sm:mt-3 lg:mt-4 leading-snug">
+              <h2 className="text-base sm:text-lg md:text-xl lg:text-2xl font-semibold text-[#001254] tracking-tight mt-3 sm:mt-3.5 leading-snug">
                 Start Your UAE Company with Expert Guidance
               </h2>
 

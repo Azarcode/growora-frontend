@@ -9,6 +9,8 @@ import { useNewsList } from "@/features/news/hooks";
 import { useDebounce } from "@/hooks/use-debounce";
 import { PublicHeader } from "@/components/layout/public-header";
 import { PublicFooter } from "@/components/layout/public-footer";
+import { HeroTypewriter } from "@/components/ui/hero-typewriter";
+import { HorizontalWorkflow } from "@/components/ui/horizontal-workflow";
 import {
   Building2,
   ArrowRight,
@@ -123,70 +125,73 @@ export default function LandingPage() {
       <PublicHeader activeRoute="home" />
 
       {/* ── HERO (Responsive mobile layout & balanced laptop typography) ── */}
-      <section className="relative w-full bg-white overflow-hidden pt-5 sm:pt-6 lg:pt-9 xl:pt-11 pb-0">
-        <div className="absolute top-0 right-0 w-2/3 h-full bg-gradient-to-l from-emerald-50/20 via-blue-50/30 to-transparent pointer-events-none -z-0" />
+      <section className="relative w-full bg-white overflow-hidden pt-0 pb-0">
 
-        <div className="w-full px-5 sm:px-6 lg:px-12 xl:px-16 max-w-[1600px] mx-auto relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 xl:gap-12 items-center">
-            {/* Left Content Column */}
-            <div className="lg:col-span-7 xl:col-span-7 py-2 lg:py-4">
-              {/* Trust Badge Indicator */}
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100/90 border border-slate-200/80 text-[#001254] text-xs font-semibold mb-3 lg:mb-4">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Trusted UAE Business Advisory</span>
-              </div>
-
-              <h1 className="text-[2rem] sm:text-4xl md:text-5xl lg:text-[3.25rem] xl:text-[3.6rem] font-bold text-slate-900 tracking-tight leading-[1.15] sm:leading-[1.12]">
-                Business Setup in <br className="hidden sm:inline" />
-                Abu Dhabi & UAE
-              </h1>
-
-              <h2 className="text-base sm:text-lg md:text-xl lg:text-2xl font-semibold text-[#001254] tracking-tight mt-3 sm:mt-3.5 leading-snug">
-                Start Your UAE Company with Expert Guidance
-              </h2>
-
-              <p className="text-sm sm:text-sm md:text-base lg:text-[1.05rem] text-slate-600 leading-relaxed font-normal max-w-xl lg:max-w-2xl mt-3 sm:mt-3.5 lg:mt-4">
-                Mainland, Free Zone, foreign branch, visas, PRO services, tax and
-                compliance — managed through one digital platform.
-              </p>
-
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-3.5 lg:gap-4 pt-5 sm:pt-5 lg:pt-6">
-                <Link
-                  href="/contact"
-                  suppressHydrationWarning
-                  className="group inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 sm:py-3.5 lg:py-4 rounded-full bg-[#001254] hover:bg-[#001c7d] text-white text-sm sm:text-sm md:text-base font-bold shadow-md shadow-[#001254]/20 hover:shadow-lg hover:-translate-y-0.5 transition-all text-center cursor-pointer"
-                >
-                  <span>Get Free Business Consultation</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                </Link>
-                <Link
-                  href="/services"
-                  className="inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-3.5 sm:py-3.5 lg:py-4 rounded-full bg-white hover:bg-slate-50 text-slate-700 hover:text-[#001254] text-sm sm:text-sm md:text-base font-semibold border border-slate-200 hover:border-slate-300 shadow-2xs hover:shadow-xs transition-all text-center cursor-pointer"
-                >
-                  <Building2 className="w-4 h-4 text-[#001254]" />
-                  <span>Explore All Services</span>
-                </Link>
-              </div>
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 min-h-[520px] lg:min-h-[560px] xl:min-h-[620px]">
+          {/* ── LEFT: Text content ── */}
+          <div className="lg:col-span-6 xl:col-span-6 flex flex-col justify-center px-5 sm:px-8 lg:px-12 xl:px-16 pt-8 pb-8 lg:py-12 relative z-10">
+            {/* Trust Badge Indicator */}
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100/90 border border-slate-200/80 text-[#001254] text-xs font-semibold mb-4 w-fit">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span>Trusted UAE Business Advisory</span>
             </div>
 
-            {/* Right Skyline Image - Sized appropriately for laptop with sizes attribute */}
-            <div className="hidden lg:flex lg:col-span-5 xl:col-span-5 relative w-full items-end justify-end self-end">
-              <div className="relative w-full h-[260px] lg:h-[320px] xl:h-[360px]">
-                <Image
-                  src="/bg.png"
-                  alt="UAE Business Hub Skyline"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                  priority
-                  className="object-contain object-bottom lg:object-right-bottom select-none"
-                />
-              </div>
+            <h1 className="text-[2rem] sm:text-4xl md:text-5xl lg:text-[3.25rem] xl:text-[3.6rem] font-bold text-slate-900 tracking-tight leading-[1.15] sm:leading-[1.12]">
+              Business Setup in{' '}
+              <br className="hidden sm:inline" />
+              <HeroTypewriter />
+            </h1>
+
+            <h2 className="text-base sm:text-lg md:text-xl lg:text-[1.35rem] font-medium text-slate-600 tracking-tight mt-3 sm:mt-3.5 leading-snug">
+              Start Your UAE Company with{' '}
+              <span className="font-semibold text-slate-800">Expert Guidance</span>
+              {' '}— Fast, Transparent & 100% Compliant.
+            </h2>
+
+            <p className="text-sm sm:text-sm md:text-base lg:text-[1.05rem] text-slate-600 leading-relaxed font-normal max-w-xl lg:max-w-2xl mt-3 sm:mt-3.5 lg:mt-4">
+              Mainland, Free Zone, foreign branch, visas, PRO services, tax and
+              compliance — managed through one digital platform.
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-3.5 lg:gap-4 pt-5 sm:pt-5 lg:pt-7">
+              <Link
+                href="/contact"
+                suppressHydrationWarning
+                className="group inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 lg:py-4 rounded-full bg-[#001254] hover:bg-[#001c7d] text-white text-sm md:text-base font-bold shadow-md shadow-[#001254]/20 hover:shadow-lg hover:-translate-y-0.5 transition-all text-center cursor-pointer"
+              >
+                <span>Get Free Business Consultation</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+              <Link
+                href="/services"
+                className="inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-3.5 lg:py-4 rounded-full bg-white hover:bg-slate-50 text-slate-700 hover:text-[#001254] text-sm md:text-base font-semibold border border-slate-200 hover:border-slate-300 shadow-2xs hover:shadow-xs transition-all text-center cursor-pointer"
+              >
+                <Building2 className="w-4 h-4 text-[#001254]" />
+                <span>Explore All Services</span>
+              </Link>
             </div>
+          </div>
+
+          {/* ── RIGHT: Full-fill Hero Video ── */}
+          <div className="hidden lg:block lg:col-span-6 xl:col-span-6 relative overflow-hidden">
+            {/* Video fills the full right column */}
+            <video
+              src="/video.mp4"
+              autoPlay
+              muted
+              loop
+              playsInline
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+            {/* Left-fade overlay so text side stays clean */}
+            <div className="absolute inset-0 bg-gradient-to-r from-white via-white/20 to-transparent pointer-events-none" />
+            {/* Bottom gradient to merge with trust bar */}
+            <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white/60 to-transparent pointer-events-none" />
           </div>
         </div>
 
         {/* 4-Item Value / Trust Bar (Fully responsive on small phones & balanced on laptops) */}
-        <div className="w-full bg-white border-t border-slate-100 relative z-20 mt-5 sm:mt-5 lg:mt-7">
+        <div className="w-full bg-white border-t border-slate-100 relative z-20">
           <div className="w-full px-5 sm:px-6 lg:px-12 xl:px-16 max-w-[1700px] mx-auto py-4 sm:py-4 lg:py-5">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
               <div className="flex items-start gap-3 sm:gap-3.5">
@@ -208,7 +213,7 @@ export default function LandingPage() {
                     Expert local support
                   </h3>
                   <p className="text-xs sm:text-xs text-slate-500 mt-0.5">
-                    Across All 7 Emirates
+                    Dedicated PRO assistance
                   </p>
                 </div>
               </div>
@@ -296,6 +301,9 @@ export default function LandingPage() {
           </div>
         )}
       </section>
+
+      {/* ── DIGITAL JOURNECreate Account, Own Dashboard, Upload Documents Horizontally) ── */}
+      <HorizontalWorkflow />
 
       {/* ── SERVICES ── */}
       <section

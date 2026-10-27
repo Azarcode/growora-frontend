@@ -321,9 +321,6 @@ export function HorizontalWorkflow() {
                             </p>
                           </div>
                         </div>
-                        <span className="text-[9px] sm:text-[10px] bg-emerald-500/20 text-emerald-300 font-semibold px-2 py-0.5 rounded-full border border-emerald-400/40">
-                          Fast Track
-                        </span>
                       </div>
 
                       {/* Mock form inputs in theme mode */}
@@ -521,9 +518,6 @@ export function HorizontalWorkflow() {
                             Digital Document Vault
                           </h4>
                         </div>
-                        <span className="text-[9px] sm:text-[10px] font-mono bg-blue-500/20 text-blue-200 px-2 py-0.5 rounded border border-blue-400/30">
-                          256-bit Encrypted
-                        </span>
                       </div>
 
                       {/* Animated Dropzone Area in Theme Mode */}

@@ -120,7 +120,7 @@ export default function TermsOfServicePage() {
             </div>
             <div className="text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2.5 pl-0 sm:pl-9">
               <p>
-                You are responsible for maintaining the confidentiality of your account credentials, passwords, and two-factor authentication tokens, as well as all activities occurring under your account. Notify us immediately at <strong className="text-[#001254]">info@growora.com</strong> if you detect or suspect unauthorized access. Growora reserves the right to suspend or terminate accounts that appear compromised, abusive, or fraudulent.
+                You are responsible for maintaining the confidentiality of your account credentials, passwords, and two-factor authentication tokens, as well as all activities occurring under your account. Notify us immediately at <strong className="text-[#001254]">sales@groworauae.com</strong> if you detect or suspect unauthorized access. Growora reserves the right to suspend or terminate accounts that appear compromised, abusive, or fraudulent.
               </p>
             </div>
           </section>

@@ -122,7 +122,7 @@ export function GroworaChatbot() {
     } catch (err: any) {
       const errMsg =
         err?.response?.data?.message ||
-        'Unable to process your request right now. Please try again or reach out to info@growora.com.';
+        'Unable to process your request right now. Please try again or reach out to sales@groworauae.com.';
 
       const botErrorMessage: ChatMessage = {
         id: `err_${Date.now()}`,

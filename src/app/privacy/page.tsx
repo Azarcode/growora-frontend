@@ -78,7 +78,7 @@ export default function PrivacyPolicyPage() {
               </p>
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-xs text-slate-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <span className="font-medium">
-                  Official Advisory Contact: <strong className="text-[#001254]">info@growora.com</strong>
+                  Official Advisory Contact: <strong className="text-[#001254]">sales@groworauae.com</strong>
                 </span>
                 <span className="text-slate-500">United Arab Emirates | All 7 Emirates</span>
               </div>
@@ -282,7 +282,7 @@ export default function PrivacyPolicyPage() {
                 <li>Receive a portable copy of your provided records.</li>
               </ul>
               <p className="pt-2">
-                To submit an inquiry regarding your data rights, contact our advisory desk at <strong className="text-[#001254]">info@growora.com</strong>.
+                To submit an inquiry regarding your data rights, contact our advisory desk at <strong className="text-[#001254]">sales@groworauae.com</strong>.
               </p>
             </div>
           </section>

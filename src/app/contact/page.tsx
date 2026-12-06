@@ -163,7 +163,7 @@ export default function ContactPage() {
                         Email Advisory
                       </p>
                       <p className="text-xs sm:text-sm font-medium text-white mt-0.5">
-                        info@growora.com
+                        sales@groworauae.com
                       </p>
                     </div>
                   </div>

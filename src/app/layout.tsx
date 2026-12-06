@@ -13,7 +13,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'Growora Admin',
+  title: 'Growora',
   description: 'UAE Business Consultancy',
   icons: {
     icon: '/logo.png',

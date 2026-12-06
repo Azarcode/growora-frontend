@@ -26,7 +26,7 @@ import {
   Users,
 } from 'lucide-react';
 
-export const COUNTRY_CODES = [
+const COUNTRY_CODES = [
   { code: '+971', label: 'UAE (+971)' },
   { code: '+966', label: 'Saudi Arabia (+966)' },
   { code: '+974', label: 'Qatar (+974)' },

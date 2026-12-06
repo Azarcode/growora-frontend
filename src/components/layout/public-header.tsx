@@ -275,7 +275,7 @@ export function PublicHeader({ activeRoute }: PublicHeaderProps) {
                   <p className="text-[11px] text-slate-500">Advisors available across UAE</p>
                 </div>
                 <a
-                  href="https://wa.me/971501234567"
+                  href="https://wa.me/9710581072310"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366] text-white text-xs font-bold shadow-xs hover:opacity-90"

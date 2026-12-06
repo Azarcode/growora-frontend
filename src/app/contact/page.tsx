@@ -145,9 +145,12 @@ export default function ContactPage() {
                       <p className="text-[11px] sm:text-xs font-semibold text-blue-200 uppercase tracking-wider">
                         Phone &amp; WhatsApp
                       </p>
-                      <p className="text-xs sm:text-sm font-medium text-white mt-0.5">
-                        +971 2 600 0000 / +971 50 123 4567
-                      </p>
+                      <a
+                        href="tel:+9710581072310"
+                        className="text-xs sm:text-sm font-medium text-white mt-0.5"
+                      >
+                        +971 0581072310
+                      </a>
                     </div>
                   </div>
 

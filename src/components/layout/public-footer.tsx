@@ -115,7 +115,7 @@ export function PublicFooter() {
               <div className="flex flex-wrap items-center gap-2.5">
                 {/* Instagram */}
                 <a
-                  href="https://www.instagram.com/growora_business_consultancy?xtok=MWxzc2o1dWQwdnVjcg%3D%3D&utm_source=qr"
+                  href="https://www.instagram.com/growora_business_consultancy?dmpr=MWxzc2o1dWQwdnVjcg%3D%3D&utm_source=qr"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Follow Growora on Instagram"
@@ -127,7 +127,7 @@ export function PublicFooter() {
 
                 {/* LinkedIn */}
                 <a
-                  href="https://www.linkedin.com"
+                  href="https://www.linkedin.com/company/147060825/admin/dashboard/"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Connect with Growora on LinkedIn"
@@ -139,7 +139,7 @@ export function PublicFooter() {
 
                 {/* Facebook */}
                 <a
-                  href="https://www.facebook.com/share/1BvDEFBBj5/?mibextid=wwXIfr"
+                  href="https://www.facebook.com/share/1CTtoBU2T6/?mibextid=wwXIfr"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Follow Growora on Facebook"
@@ -151,7 +151,7 @@ export function PublicFooter() {
 
                 {/* WhatsApp */}
                 <a
-                  href="https://wa.me/971501234567"
+                  href="https://wa.me/9710581072310"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Chat with Growora on WhatsApp"

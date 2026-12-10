@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   experimental: {
     agentUpgrade: 'security',
+    turbopackPluginRuntimeStrategy: 'workerThreads',
   },
   images: {
     remotePatterns: [

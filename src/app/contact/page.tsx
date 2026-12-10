@@ -180,7 +180,7 @@ export default function ContactPage() {
                         Business Hours
                       </p>
                       <p className="text-xs sm:text-sm font-medium text-white mt-0.5 leading-snug">
-                        Monday–Saturday, 10 AM–7 PM GST
+                        Monday–Saturday, 10 AM–7 PM 
                         <br />
                         <span className="text-blue-200 text-xs">Closed Sunday</span>
                       </p>

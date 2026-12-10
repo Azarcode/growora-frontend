@@ -351,7 +351,7 @@ function RegisterForm() {
                         type="tel"
                         value={persPhone}
                         onChange={(e) => setPersPhone(e.target.value)}
-                        placeholder="50 123 4567"
+                        placeholder="0581072310"
                         disabled={isSubmitting}
                         className={`w-full pl-8.5 pr-3 py-2 bg-white text-slate-900 rounded-xl text-xs sm:text-sm border focus:outline-none transition-colors ${
                           fieldErrors.phone
@@ -531,7 +531,7 @@ function RegisterForm() {
                         type="tel"
                         value={compPhone}
                         onChange={(e) => setCompPhone(e.target.value)}
-                        placeholder="4 123 4567"
+                        placeholder="0581072310"
                         disabled={isSubmitting}
                         className={`w-full pl-8.5 pr-3 py-2 bg-white text-slate-900 rounded-xl text-xs sm:text-sm border focus:outline-none transition-colors ${
                           fieldErrors.phone

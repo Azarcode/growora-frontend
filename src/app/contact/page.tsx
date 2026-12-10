@@ -162,9 +162,12 @@ export default function ContactPage() {
                       <p className="text-[11px] sm:text-xs font-semibold text-blue-200 uppercase tracking-wider">
                         Email Advisory
                       </p>
-                      <p className="text-xs sm:text-sm font-medium text-white mt-0.5">
+                      <a
+                        href="mailto:sales@groworauae.com"
+                        className="block text-xs sm:text-sm font-medium text-white hover:text-blue-200 transition-colors mt-0.5"
+                      >
                         sales@groworauae.com
-                      </p>
+                      </a>
                     </div>
                   </div>
 
@@ -177,9 +180,9 @@ export default function ContactPage() {
                         Business Hours
                       </p>
                       <p className="text-xs sm:text-sm font-medium text-white mt-0.5 leading-snug">
-                        Monday – Saturday: 10:00 AM – 7 PM
+                        Monday–Saturday, 10 AM–7 PM GST
                         <br />
-                        <span className="text-blue-200 text-xs">Closed on Sunday</span>
+                        <span className="text-blue-200 text-xs">Closed Sunday</span>
                       </p>
                     </div>
                   </div>
@@ -317,7 +320,7 @@ export default function ContactPage() {
                           onChange={(e) =>
                             setFormData({ ...formData, phoneNumber: e.target.value })
                           }
-                          placeholder="+971 50 123 4567"
+                          placeholder="+971 0581072310"
                           className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#001254] focus:bg-white transition-all"
                           disabled={isPending}
                           required

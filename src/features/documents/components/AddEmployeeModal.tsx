@@ -416,7 +416,7 @@ export function AddEmployeeModal({ isOpen, onClose, onSuccess }: AddEmployeeModa
                         setPhoneNumber(e.target.value.replace(/[^0-9]/g, ''));
                         if (step1Errors.phone) setStep1Errors((prev) => ({ ...prev, phone: '' }));
                       }}
-                      placeholder="50 123 4567"
+                      placeholder="0581072310"
                       className={`w-full pl-10 pr-4 py-3 bg-white text-slate-900 rounded-xl text-sm border focus:outline-none transition-colors ${step1Errors.phone
                         ? 'border-red-500 focus:border-red-500 ring-1 ring-red-500/20'
                         : 'border-slate-200 focus:border-[#001254]'

@@ -213,7 +213,7 @@ export function EditEmployeeModal({
                   type="tel"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value.replace(/[^0-9]/g, ''))}
-                  placeholder="50 123 4567"
+                  placeholder="0581072310"
                   className={`w-full pl-10 pr-4 py-2.5 bg-white text-slate-900 rounded-xl text-sm border focus:outline-none transition-colors ${
                     errors.phone ? 'border-red-500' : 'border-slate-200 focus:border-[#001254]'
                   }`}

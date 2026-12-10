@@ -97,7 +97,7 @@ export default function PrivacyPolicyPage() {
             </div>
             <div className="text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2.5 pl-0 sm:pl-9">
               <p>
-                This policy applies to personal and corporate data processed through our website (<strong className="text-slate-800">growora.com</strong>), mobile applications distributed via Google Play or other official app stores, customer accounts, digital client portals, WhatsApp/phone communications, and offline service delivery related to those channels.
+                This policy applies to personal and corporate data processed through our website (<strong className="text-slate-800">www.groworauae.com</strong>), mobile applications distributed via Google Play or other official app stores, customer accounts, digital client portals, WhatsApp/phone communications, and offline service delivery related to those channels.
               </p>
             </div>
           </section>
